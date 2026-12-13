@@ -4,6 +4,9 @@ import { revenueChart, marginChart, NARROW, WIDE } from "./charts";
 import { clear, el } from "./dom";
 import { describeSource, fiscalYearEndText, formatLong, formatValue, macroDateText, safeUrl, statusText } from "./format";
 import { normalizeTickerUi } from "./ticker";
+import { buildBrief } from "../insights/brief";
+import { buildComparison, parseCompareList } from "../insights/compare";
+import { profileCsv } from "../insights/csv";
 import "./styles.css";
 
 /** n = footnote number (0 when the cell has no source and so gets no footnote); pl = print source letters. */
@@ -281,6 +284,45 @@ function drawCharts() {
 }
 phone.addEventListener("change", drawCharts);
 
+/** Footnote link for a metric already rendered on the page (same object), or nothing. */
+function footnoteFor(m: Metric): HTMLElement | null {
+  const note = notes.find((n) => n.metric === m);
+  return note ? el("a", { class: "fn", href: `#src-${note.n}`, "aria-label": `source ${note.n}` }, String(note.n)) : null;
+}
+
+function briefSection(p: Profile): HTMLElement | null {
+  const b = buildBrief(p);
+  if (!b) return null;
+  const list = el("ol", { class: "brief-list" });
+  for (const item of b.items) {
+    const basis = el("p", { class: "brief-basis muted" }, "Based on: ");
+    item.basis.forEach((x, i) => basis.append(i ? ", " : "", x.label, footnoteFor(x.metric) ?? ""));
+    list.append(el("li", { class: `brief-item brief-${item.kind}` }, el("strong", {}, item.title), el("p", {}, item.text), basis));
+  }
+  return el("section", { class: "brief", "aria-labelledby": "brief-h" },
+    el("h2", { id: "brief-h" }, "Interview Brief"),
+    el("p", { class: "muted" }, `Three talking points, one risk and one rates angle for ${b.yearLabel}, written by fixed rules from the numbers on this page. No AI writes this, so it can't invent a number. A starting point for your own view, not investment advice.`),
+    list);
+}
+
+function downloadCsv(p: Profile) {
+  const blob = new Blob([profileCsv(p)], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = el("a", { href: url, download: `${p.company.ticker}-company-teardown.csv` });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function actions(p: Profile): HTMLElement {
+  const exportBtn = el("button", { type: "button", class: "btn" }, "Export to Excel (CSV)");
+  exportBtn.addEventListener("click", () => downloadCsv(p));
+  const others = ["AAPL", "KO", "MSFT"].filter((t) => t !== p.company.ticker).slice(0, 2);
+  const cmp = el("a", { class: "btn btn-ghost", href: `/?compare=${[p.company.ticker, ...others].join(",")}`, "data-compare": [p.company.ticker, ...others].join(",") }, "Compare with others");
+  return el("p", { class: "actions screen-only" }, exportBtn, cmp);
+}
+
 function render(p: Profile) {
   notes.length = 0;
   cells.length = 0;
@@ -301,11 +343,16 @@ function render(p: Profile) {
         c.exchanges.length ? el("span", {}, c.exchanges.join(", ")) : null),
       el("p", { class: "filings" }, filingLine("Latest 10-K", p.filings.latest10K), filingLine("Latest 10-Q", p.filings.latest10Q))),
     el("section", { class: "macro", "aria-label": "Rates" }, macroItem(p.macro.dgs10), macroItem(p.macro.fedfunds), el("span", { class: "muted attribution" }, p.macro.attribution)),
+    actions(p),
   );
   if (p.warnings.length) app.append(el("ul", { class: "warnings" }, ...p.warnings.map((w) => el("li", {}, w))));
   app.append(
     table(p),
     el("p", { class: "legend muted" }, "c = computed \u00b7 hover, focus or tap any number for its source \u00b7 Enter opens the source"),
+  );
+  const brief = briefSection(p);
+  if (brief) app.append(brief);
+  app.append(
     el("section", { class: "charts", id: "charts" }),
     sourcesPanel(p.table.years.map((y) => y.label)),
   );
@@ -321,36 +368,103 @@ function message(kind: "info" | "error", text: string, extra?: Node) {
 
 function intro() {
   clear(app);
+  const ex = (t: string, label: string) => el("a", { class: "chip", href: `/?ticker=${t}`, "data-ticker": t }, el("strong", {}, t), ` ${label}`);
   app.append(el("section", { class: "intro" },
-    el("h1", {}, "Company Teardown"),
-    el("p", {}, "Type a US-listed ticker, or pick an example under the search box, to see five fiscal years of core financials from the company's own 10-K XBRL data, with the source of every number. Rates come from FRED. No AI is used.")));
+    el("p", { class: "eyebrow" }, "For students preparing for finance interviews"),
+    el("h1", {}, "Walk into the interview knowing the company."),
+    el("p", { class: "lede" }, "Type a US-listed ticker and get five years of a company's real financials from its own SEC filings, a source on every number, today's rates from the Federal Reserve, and an Interview Brief you can talk through. Free, and no AI makes up the numbers."),
+    el("p", { class: "chips" }, ex("AAPL", "Apple"), ex("KO", "Coca-Cola"), ex("MSFT", "Microsoft"),
+      el("a", { class: "chip chip-alt", href: "/?compare=AAPL,KO,MSFT", "data-compare": "AAPL,KO,MSFT" }, "Compare all three")),
+    el("ol", { class: "how" },
+      el("li", {}, el("strong", {}, "1. Pick a company. "), "Any US-listed ticker that files 10-Ks with the SEC."),
+      el("li", {}, el("strong", {}, "2. Check the numbers. "), "Revenue, margins, EBITDA, cash and debt for five fiscal years. Hover any number to see the exact filing and line it came from."),
+      el("li", {}, el("strong", {}, "3. Prepare your story. "), "Read the Interview Brief, compare against peers, and export to Excel to build your own comps."))));
 }
 
 const BAD_TICKER = "That doesn't look like a ticker. Use 1\u201310 letters, digits or '-'.";
 
-async function load(ticker: string) {
-  status.textContent = `Loading ${ticker}\u2026`;
-  message("info", `Loading ${ticker}\u2026`);
+/** GET /api/teardown, returning the profile or the user-facing error text. */
+async function fetchProfile(ticker: string): Promise<Profile | string> {
   try {
     const res = await fetch(`/api/teardown?ticker=${encodeURIComponent(ticker)}`, { headers: { Accept: "application/json" } });
     const body = (await res.json()) as Profile | ErrorBody;
-    if (!res.ok || "error" in body) {
-      const e = "error" in body ? body.error : { code: "internal", message: "Unexpected response." };
-      const text =
-        res.status === 400 ? BAD_TICKER
-        : res.status === 404 ? e.message
-        : res.status === 422 ? "This filer isn't supported in v1 (foreign/IFRS filer or no US GAAP data)."
-        : "SEC or FRED didn't respond. Try again in a minute.";
-      message("error", text);
-      status.textContent = text;
-      return;
-    }
-    render(body);
-    status.textContent = `Loaded ${body.company.name}.`;
+    if (res.ok && !("error" in body)) return body;
+    const e = "error" in body ? body.error : { code: "internal", message: "Unexpected response." };
+    return res.status === 400 ? BAD_TICKER
+      : res.status === 404 ? e.message
+      : res.status === 422 ? `${ticker} isn't supported yet (foreign/IFRS filer or no US GAAP data).`
+      : "SEC or FRED didn't respond. Try again in a minute.";
   } catch {
-    message("error", "Couldn't reach the server. Check your connection and try again.");
-    status.textContent = "Load failed.";
+    return "Couldn't reach the server. Check your connection and try again.";
   }
+}
+
+function compareForm(value: string): HTMLElement {
+  const f = el("form", { class: "compare-form", role: "search" },
+    el("label", { for: "cmp" }, "Compare 2\u20133 tickers"),
+    el("input", { id: "cmp", name: "compare", type: "text", value, autocomplete: "off", spellcheck: "false", placeholder: "AAPL, KO, MSFT" }),
+    el("button", { type: "submit" }, "Compare"));
+  f.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = (f.querySelector("input") as HTMLInputElement).value;
+    compare(v, true);
+  });
+  return f;
+}
+
+async function compare(raw: string, push: boolean) {
+  const list = parseCompareList(raw, normalizeTickerUi);
+  if (push) history.pushState(null, "", `/?compare=${list.join(",")}`);
+  notes.length = 0;
+  cells.length = 0;
+  byCellId.clear();
+  loadedTicker = "";
+  clear(app);
+  app.append(el("section", { class: "company" }, el("h1", {}, "Compare companies"), compareForm(list.join(", "))));
+  if (list.length < 2) {
+    app.append(el("div", { class: "msg info", role: "status" }, "Enter two or three tickers separated by commas."));
+    return;
+  }
+  const loading = el("div", { class: "msg info", role: "status" }, `Loading ${list.join(", ")}\u2026`);
+  app.append(loading);
+  status.textContent = loading.textContent ?? "";
+  const results = await Promise.all(list.map(fetchProfile));
+  loading.remove();
+  const ok = results.filter((r): r is Profile => typeof r !== "string");
+  results.forEach((r, i) => { if (typeof r === "string") app.append(el("div", { class: "msg error", role: "alert" }, `${list[i]}: ${r}`)); });
+  if (ok.length < 2) return;
+  const c = buildComparison(ok);
+  const thead = el("thead", {}, el("tr", {}, el("th", { scope: "col", class: "rowhead" }, "Latest fiscal year"),
+    ...c.columns.map((col) => el("th", { scope: "col" }, el("a", { href: `/?ticker=${col.ticker}`, "data-ticker": col.ticker }, col.ticker), el("span", { class: "sub" }, col.yearLabel)))));
+  const tbody = el("tbody", {});
+  for (const r of c.rows) {
+    tbody.append(el("tr", { class: r.id.includes("margin") || r.id.includes("growth") ? "row-sub" : "row-value" },
+      el("th", { scope: "row", class: "rowhead" }, r.label),
+      ...r.cells.map((m, i) => el("td", {}, numberCell(r.label, c.columns[i]!.ticker, i, m, r.id.includes("margin") || r.id.includes("growth"))))));
+  }
+  app.append(
+    el("p", { class: "muted" }, ...c.columns.map((col, i) => `${i ? " \u00b7 " : ""}${col.ticker}: ${col.name}`)),
+    el("div", { class: "table-block" },
+      el("p", { class: "table-caption muted" }, "Each company's latest fiscal year from its 10-K XBRL data. $ in millions. Fiscal years end in different months, so compare trends, not exact quarters."),
+      el("div", { class: "table-wrap", role: "region", "aria-label": "Comparison" }, el("table", { class: "fin" }, thead, tbody))),
+    el("p", { class: "legend muted" }, "c = computed \u00b7 hover, focus or tap any number for its source \u00b7 click a ticker for its full profile"),
+    sourcesPanel(c.columns.map((x) => x.ticker)),
+  );
+  document.title = `Compare ${list.join(", ")} | Company Teardown`;
+  status.textContent = `Loaded comparison of ${ok.map((p) => p.company.ticker).join(", ")}.`;
+}
+
+async function load(ticker: string) {
+  status.textContent = `Loading ${ticker}\u2026`;
+  message("info", `Loading ${ticker}\u2026`);
+  const r = await fetchProfile(ticker);
+  if (typeof r === "string") {
+    message("error", r, el("p", { class: "muted" }, "Try one of these: ", el("a", { href: "/?ticker=AAPL", "data-ticker": "AAPL" }, "AAPL"), ", ", el("a", { href: "/?ticker=KO", "data-ticker": "KO" }, "KO"), ", ", el("a", { href: "/?ticker=MSFT", "data-ticker": "MSFT" }, "MSFT"), "."));
+    status.textContent = r;
+    return;
+  }
+  render(r);
+  status.textContent = `Loaded ${r.company.name}.`;
 }
 
 /** Same normalization as the server, before fetch and before pushState. */
@@ -367,11 +481,23 @@ function lookup(raw: string, push: boolean) {
 }
 
 // Example tickers under the search box: one click, no page reload (plain links still work without JS).
-document.getElementById("examples")?.addEventListener("click", (e) => {
-  const a = (e.target as Element | null)?.closest("a[data-ticker]");
-  if (!a) return;
-  e.preventDefault();
-  lookup(a.getAttribute("data-ticker") ?? "", true);
+document.addEventListener("click", (e) => {
+  const target = e.target as Element | null;
+  const me = e as MouseEvent;
+  if (me.metaKey || me.ctrlKey || me.shiftKey || me.button !== 0) return;
+  const a = target?.closest("a[data-ticker]");
+  if (a) {
+    e.preventDefault();
+    lookup(a.getAttribute("data-ticker") ?? "", true);
+    window.scrollTo(0, 0);
+    return;
+  }
+  const c = target?.closest("a[data-compare]");
+  if (c) {
+    e.preventDefault();
+    void compare(c.getAttribute("data-compare") ?? "", true);
+    window.scrollTo(0, 0);
+  }
 });
 
 form.addEventListener("submit", (e) => {
@@ -381,7 +507,14 @@ form.addEventListener("submit", (e) => {
 });
 
 function fromUrl() {
-  const t = new URLSearchParams(location.search).get("ticker");
+  const q = new URLSearchParams(location.search);
+  const cmp = q.get("compare");
+  if (cmp !== null) {
+    if (!loadedTicker && document.querySelector("table.fin") && location.hash) return;
+    void compare(cmp, false);
+    return;
+  }
+  const t = q.get("ticker");
   if (t) {
     // A hash-only change (footnote jumps) fires popstate too; don't reload the profile for it.
     if (loadedTicker && normalizeTickerUi(t) === loadedTicker && document.querySelector("table.fin")) return;

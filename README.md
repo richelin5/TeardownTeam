@@ -6,6 +6,12 @@
 
 ![Company Teardown profile for Apple (AAPL): five fiscal years of financials, each number sourced to its 10-K](docs/images/aapl-profile.png)
 
+## What's new in v2
+- **Interview Brief:** three talking points, one risk and one rates angle on every profile, written by fixed rules from the sourced numbers (no AI, so no invented figures).
+- **Compare:** two or three companies side by side for their latest fiscal year (`/?compare=AAPL,KO,MSFT`).
+- **Export to Excel (CSV):** the five-year table plus one source line per number.
+- **New landing page** for students preparing for finance interviews, and friendlier error states.
+
 ## What it does
 - **Search any US filer by ticker.** It shows the company name, industry (SIC), fiscal year end, and links to the latest 10-K and 10-Q.
 - **Five fiscal years of core financials:**

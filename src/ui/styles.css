@@ -157,3 +157,39 @@ ol.sources .src a { overflow-wrap: anywhere; }
   ul.endnotes li { margin: 0 0 1px; }
   a { color: var(--ink); text-decoration: none; }
 }
+
+/* v2: landing, Interview Brief, actions, compare */
+.eyebrow { margin: 18px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); }
+.intro h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 8px; max-width: 720px; }
+.lede { font-size: 16px; max-width: 720px; margin: 0 0 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
+.chip { display: inline-block; padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; text-decoration: none; color: var(--ink); background: #fff; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); }
+.chip-alt { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; }
+.how { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.how li { background: var(--panel); border-radius: 6px; padding: 12px 14px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.btn { font: inherit; display: inline-block; padding: 7px 14px; border: 1px solid var(--accent); border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; text-decoration: none; }
+.btn-ghost { background: #fff; color: var(--accent); }
+.brief { margin: 20px 0; padding: 14px 16px; border: 1px solid var(--rule); border-left: 4px solid var(--accent); border-radius: 4px; }
+.brief h2 { margin: 0 0 4px; font-size: 17px; }
+.brief > p { margin: 0 0 8px; font-size: 12px; }
+.brief-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.brief-item p { margin: 2px 0; }
+.brief-risk strong { color: var(--err-ink); }
+.brief-rates strong { color: var(--accent-3); }
+.brief-basis { font-size: 12px; }
+.brief-basis .fn { font-size: 10px; vertical-align: super; margin-left: 1px; }
+.compare-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
+.compare-form input { font: inherit; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; min-width: 220px; text-transform: uppercase; }
+.compare-form button { font: inherit; padding: 7px 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+@media (max-width: 600px) {
+  .intro h1 { font-size: 22px; }
+  .lede { font-size: 15px; }
+  .how { grid-template-columns: 1fr; }
+  .compare-form input { min-width: 0; flex: 1 1 160px; }
+}
+@media print {
+  .actions, .chips, .compare-form { display: none; }
+  .brief { break-inside: avoid; }
+}
