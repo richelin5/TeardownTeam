@@ -183,6 +183,13 @@ ol.sources .src a { overflow-wrap: anywhere; }
 .compare-form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 12px; }
 .compare-form input { font: inherit; padding: 7px 10px; border: 1px solid var(--rule); border-radius: 4px; min-width: 220px; text-transform: uppercase; }
 .compare-form button { font: inherit; padding: 7px 14px; border: 0; border-radius: 4px; background: var(--accent); color: #fff; cursor: pointer; }
+.cmp-hint { flex-basis: 100%; font-size: 12px; }
+.compare-form label { font-weight: 600; flex-basis: 100%; }
+.yl { font-weight: 600; color: var(--ink); }
+.period-note { font-weight: 600; }
+.cmp-ignored, .cmp-warnings { margin: 8px 0; }
+.skel { display: inline-block; width: 70px; height: 12px; border-radius: 3px; background: linear-gradient(90deg, #e6eaf0, #f3f5f8, #e6eaf0); }
+.table-wrap:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (max-width: 600px) {
   .intro h1 { font-size: 22px; }
   .lede { font-size: 15px; }

@@ -5,7 +5,7 @@ import { clear, el } from "./dom";
 import { describeSource, fiscalYearEndText, formatLong, formatValue, macroDateText, safeUrl, statusText } from "./format";
 import { normalizeTickerUi } from "./ticker";
 import { BRIEF_EMPTY, buildBrief } from "../insights/brief";
-import { buildComparison, parseCompareList } from "../insights/compare";
+import { buildComparison, COMPARE_ROWS, MIN_COMPARE, parseCompare, partitionResults } from "../insights/compare";
 import { profileCsv } from "../insights/csv";
 import "./styles.css";
 
@@ -336,8 +336,7 @@ function downloadCsv(p: Profile) {
 function actions(p: Profile): HTMLElement {
   const exportBtn = el("button", { type: "button", class: "btn" }, "Export to Excel (CSV)");
   exportBtn.addEventListener("click", () => downloadCsv(p));
-  const others = ["AAPL", "KO", "MSFT"].filter((t) => t !== p.company.ticker).slice(0, 2);
-  const cmp = el("a", { class: "btn btn-ghost", href: `/?compare=${[p.company.ticker, ...others].join(",")}`, "data-compare": [p.company.ticker, ...others].join(",") }, "Compare with others");
+  const cmp = el("a", { class: "btn btn-ghost", href: `/?compare=${p.company.ticker}`, "data-compare": p.company.ticker }, "Compare with others");
   return el("p", { class: "actions screen-only" }, exportBtn, cmp);
 }
 
@@ -419,19 +418,31 @@ async function fetchProfile(ticker: string): Promise<Profile | string> {
 
 function compareForm(value: string): HTMLElement {
   const f = el("form", { class: "compare-form", role: "search" },
-    el("label", { for: "cmp" }, "Compare 2\u20133 tickers"),
-    el("input", { id: "cmp", name: "compare", type: "text", value, autocomplete: "off", spellcheck: "false", placeholder: "AAPL, KO, MSFT" }),
-    el("button", { type: "submit" }, "Compare"));
+    el("label", { for: "cmp" }, "Tickers to compare (2 or 3, separated by commas)"),
+    el("input", { id: "cmp", name: "compare", type: "text", value, autocomplete: "off", spellcheck: "false", placeholder: "AAPL, KO, MSFT", "aria-describedby": "cmp-hint" }),
+    el("button", { type: "submit" }, "Compare"),
+    el("span", { id: "cmp-hint", class: "muted cmp-hint" }, "To add a company, type its ticker after the others and press Enter."));
   f.addEventListener("submit", (e) => {
     e.preventDefault();
     const v = (f.querySelector("input") as HTMLInputElement).value;
-    compare(v, true);
+    void compare(v, true);
   });
   return f;
 }
 
+function skeletonTable(cols: string[]): HTMLElement {
+  const rows = COMPARE_ROWS.map(() => el("tr", {}, el("th", { scope: "row", class: "rowhead" }, el("span", { class: "skel" })), ...cols.map(() => el("td", {}, el("span", { class: "skel" })))));
+  return el("div", { class: "table-wrap", "aria-hidden": "true" },
+    el("table", { class: "fin" }, el("thead", {}, el("tr", {}, el("th", { class: "rowhead" }, "Latest fiscal year"), ...cols.map((c) => el("th", {}, c)))), el("tbody", {}, ...rows)));
+}
+
+/**
+ * Compare: pure UI over /api/teardown. One request per ticker (max 3) in parallel; the API allows 30 requests per
+ * minute per IP, so one compare costs at most 3 of them (CDN-cached profiles cost nothing upstream).
+ */
 async function compare(raw: string, push: boolean) {
-  const list = parseCompareList(raw, normalizeTickerUi);
+  const input = parseCompare(raw, normalizeTickerUi);
+  const list = input.tickers;
   if (push) history.pushState(null, "", `/?compare=${list.join(",")}`);
   notes.length = 0;
   cells.length = 0;
@@ -439,37 +450,61 @@ async function compare(raw: string, push: boolean) {
   loadedTicker = "";
   clear(app);
   app.append(el("section", { class: "company" }, el("h1", {}, "Compare companies"), compareForm(list.join(", "))));
-  if (list.length < 2) {
-    app.append(el("div", { class: "msg info", role: "status" }, "Enter two or three tickers separated by commas."));
+  if (input.ignored.length) app.append(el("ul", { class: "warnings cmp-ignored", role: "status" }, ...input.ignored.map((m) => el("li", {}, m))));
+  if (list.length < MIN_COMPARE) {
+    app.append(el("div", { class: "msg info", role: "status" },
+      list.length === 1 ? `Enter two or three tickers. Only ${list[0]} is valid so far: add one or two more above, for example ` : "Enter two or three tickers separated by commas, for example ",
+      el("a", { href: "/?compare=AAPL,KO,MSFT", "data-compare": "AAPL,KO,MSFT" }, "AAPL, KO, MSFT"), "."));
+    (document.getElementById("cmp") as HTMLInputElement | null)?.focus();
+    status.textContent = "Enter two or three tickers.";
     return;
   }
   const loading = el("div", { class: "msg info", role: "status" }, `Loading ${list.join(", ")}\u2026`);
-  app.append(loading);
+  const skel = skeletonTable(list);
+  app.append(loading, skel);
   status.textContent = loading.textContent ?? "";
   const results = await Promise.all(list.map(fetchProfile));
   loading.remove();
-  const ok = results.filter((r): r is Profile => typeof r !== "string");
-  results.forEach((r, i) => { if (typeof r === "string") app.append(el("div", { class: "msg error", role: "alert" }, `${list[i]}: ${r}`)); });
-  if (ok.length < 2) return;
+  skel.remove();
+  const { ok, failed } = partitionResults(list, results);
+  for (const f of failed) {
+    app.append(el("div", { class: "msg error cmp-fail", role: "alert" },
+      el("strong", {}, f.ticker), `: ${f.message} `,
+      ok.length >= MIN_COMPARE ? "The other companies are still compared below. " : "",
+      "Next step: check the spelling and edit the list above, or ",
+      el("a", { href: `/?compare=${list.join(",")}`, "data-compare": list.join(",") }, "try again"), "."));
+  }
+  if (ok.length < MIN_COMPARE) {
+    if (ok.length === 1) {
+      app.append(el("div", { class: "msg info", role: "status" }, `Only ${ok[0]!.company.ticker} loaded, so there is nothing to compare. Fix the ticker above, or open `,
+        el("a", { href: `/?ticker=${ok[0]!.company.ticker}`, "data-ticker": ok[0]!.company.ticker }, `the ${ok[0]!.company.ticker} profile`), "."));
+    }
+    status.textContent = `Could not compare: ${failed.map((f) => f.ticker).join(", ")} failed to load.`;
+    return;
+  }
   const c = buildComparison(ok);
   const thead = el("thead", {}, el("tr", {}, el("th", { scope: "col", class: "rowhead" }, "Latest fiscal year"),
-    ...c.columns.map((col) => el("th", { scope: "col" }, el("a", { href: `/?ticker=${col.ticker}`, "data-ticker": col.ticker }, col.ticker), el("span", { class: "sub" }, col.yearLabel)))));
+    ...c.columns.map((col) => el("th", { scope: "col" }, el("a", { href: `/?ticker=${col.ticker}`, "data-ticker": col.ticker }, col.ticker), el("span", { class: "sub yl" }, col.yearLabel || "year unavailable")))));
   const tbody = el("tbody", {});
   for (const r of c.rows) {
-    tbody.append(el("tr", { class: r.id.includes("margin") || r.id.includes("growth") ? "row-sub" : "row-value" },
+    const derived = r.id.includes("margin") || r.id.includes("growth");
+    tbody.append(el("tr", { class: derived ? "row-sub" : "row-value" },
       el("th", { scope: "row", class: "rowhead" }, r.label),
-      ...r.cells.map((m, i) => el("td", {}, numberCell(r.label, c.columns[i]!.ticker, i, m, r.id.includes("margin") || r.id.includes("growth"))))));
+      ...r.cells.map((m, i) => el("td", {}, numberCell(r.label, `${c.columns[i]!.ticker} ${c.columns[i]!.yearLabel}`.trim(), i, m, derived)))));
   }
+  const colWarnings = c.columns.flatMap((col) => col.warnings.map((w) => `${col.ticker}: ${w}`));
   app.append(
     el("p", { class: "muted" }, ...c.columns.map((col, i) => `${i ? " \u00b7 " : ""}${col.ticker}: ${col.name}`)),
+    ...(c.periodNote ? [el("p", { class: "banner period-note", role: "note" }, c.periodNote)] : []),
     el("div", { class: "table-block" },
-      el("p", { class: "table-caption muted" }, "Each company's latest fiscal year from its 10-K XBRL data. $ in millions. Fiscal years end in different months, so compare trends, not exact quarters."),
-      el("div", { class: "table-wrap", role: "region", "aria-label": "Comparison" }, el("table", { class: "fin" }, thead, tbody))),
+      el("p", { class: "table-caption muted" }, "Each company's latest fiscal year from its 10-K XBRL data. $ in millions."),
+      el("div", { class: "table-wrap", role: "region", "aria-label": "Comparison", tabindex: "0" }, el("table", { class: "fin" }, thead, tbody))),
+    ...(colWarnings.length ? [el("ul", { class: "warnings cmp-warnings", "aria-label": "Company notes" }, ...colWarnings.map((w) => el("li", {}, w)))] : []),
     el("p", { class: "legend muted" }, "c = computed \u00b7 hover, focus or tap any number for its source \u00b7 click a ticker for its full profile"),
     sourcesPanel(c.columns.map((x) => x.ticker)),
   );
-  document.title = `Compare ${list.join(", ")} | Company Teardown`;
-  status.textContent = `Loaded comparison of ${ok.map((p) => p.company.ticker).join(", ")}.`;
+  document.title = `Compare ${ok.map((p) => p.company.ticker).join(", ")} | Company Teardown`;
+  status.textContent = `Loaded comparison of ${ok.map((p) => p.company.ticker).join(", ")}.${c.periodNote ? " Fiscal years are not aligned." : ""}`;
 }
 
 async function load(ticker: string) {

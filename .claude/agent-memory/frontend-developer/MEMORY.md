@@ -16,3 +16,4 @@ This file loads into my prompt at startup (first 200 lines / 25 KB). I keep it s
 
 ## Learned
 <!-- Append dated bullets: - YYYY-MM-DD: <lesson> (why it matters). Remove entries that are no longer true. -->
+- 2026-12-13: Compare logic lives in src/insights/compare.ts (select-only, pure: parseCompare, periodNote, partitionResults); main.ts stays DOM-only, so test failure/period logic there, not via DOM. Playwright is resolved via global npm root (createRequire), not node_modules.
