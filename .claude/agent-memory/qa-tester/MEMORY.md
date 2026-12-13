@@ -16,3 +16,5 @@ This file loads into my prompt at startup (first 200 lines / 25 KB). I keep it s
 
 ## Learned
 <!-- Append dated bullets: - YYYY-MM-DD: <lesson> (why it matters). Remove entries that are no longer true. -->
+- 2026-12-13: F2 Compare sign-off script is `tests/compare/compare-qa.mjs` (231 checks, black-box Playwright against `scripts/preview-fixtures.mjs`; `require("playwright")` falls back to `npm root -g`). Fixture mode serves only AAPL/MSFT/KO, so n.m./not-reported and 422/502 cases need `page.route` mutation of `/api/teardown`. Compare tooltips equal profile tooltips except the title adds the ticker; normalize before comparing. Wait >1 s after Back/Forward before asserting DOM (skeleton overlap is transient).
+- 2026-12-13: Compare error footer is one-size-fits-all ("check the spelling ... or try again") even for 422/502; reported Low. v2 test count after F2: 191 tests / 17 files (v1 baseline 123).

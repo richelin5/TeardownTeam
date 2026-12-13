@@ -1,0 +1,1423 @@
+{
+ "pass": 231,
+ "fail": 0,
+ "results": [
+  {
+   "group": "1-profile",
+   "name": "AAPL profile page no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-profile",
+   "name": "KO profile page no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-profile",
+   "name": "MSFT profile page no console errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "column order follows input (AAPL, KO, MSFT) and header = ticker + own fiscal label",
+   "ok": true,
+   "detail": "[\"Latest fiscal year\",\"AAPL FY26 (Sep-26)\",\"KO FY25 (Dec-25)\",\"MSFT FY26 (Jun-26)\"]"
+  },
+  {
+   "group": "1-C11",
+   "name": "exactly 8 rows",
+   "ok": true,
+   "detail": "8"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 1 label \"Revenue\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Revenue\",\"Revenue\",\"Revenue\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue: displayed value equals profile (478,834 vs 478,834)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue, AAPL FY26 (Sep-26) $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\" profile=\"Revenue, FY26 (Sep-26) $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL revenue: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"RevenueFromContractWithCustomerExcludingAssessedTax\",\"accn\":\"0000320193-26-000026\"} tip=Revenue, AAPL FY26 (Sep-26) $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL revenue: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue: shown 478,834 = round(API value/1e6)",
+   "ok": true,
+   "detail": "478834000000"
+  },
+  {
+   "group": "1",
+   "name": "KO revenue: displayed value equals profile (47,941 vs 47,941)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO revenue: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue, KO FY25 (Dec-25) $47,941M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\" profile=\"Revenue, FY25 (Dec-25) $47,941M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\""
+  },
+  {
+   "group": "1",
+   "name": "KO revenue: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO revenue: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"Revenues\",\"accn\":\"0001628280-26-010047\"} tip=Revenue, KO FY25 (Dec-25) $47,941M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-period",
+   "name": "KO revenue: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "KO revenue: shown 47,941 = round(API value/1e6)",
+   "ok": true,
+   "detail": "47941000000"
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue: displayed value equals profile (331,839 vs 331,839)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue, MSFT FY26 (Jun-26) $331,839M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\" profile=\"Revenue, FY26 (Jun-26) $331,839M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT revenue: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"RevenueFromContractWithCustomerExcludingAssessedTax\",\"accn\":\"0001193125-26-323660\"} tip=Revenue, MSFT FY26 (Jun-26) $331,839M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT revenue: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue: shown 331,839 = round(API value/1e6)",
+   "ok": true,
+   "detail": "331839000000"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 2 label \"Revenue growth\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Revenue growth\",\"Revenue growth\",\"Revenue growth\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue_growth: displayed value equals profile (15.1% vs 15.1%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue_growth: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue growth, AAPL FY26 (Sep-26) 15.1% · Computed Formula: Revenue FY26 (Sep-26) / Revenue FY25 (Sep-25) − 1 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $416,161M (2024-09-29 to 2025-09-27)\" profile=\"Revenue growth, FY26 (Sep-26) 15.1% · Computed Formula: Revenue FY26 (Sep-26) / Revenue FY25 (Sep-25) − 1 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $416,161M (2024-09-29 to 2025-09-27)\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL revenue_growth: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL revenue_growth: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"RevenueFromContractWithCustomerExcludingAssessedTax\",\"accn\":\"0000320193-26-000026\"} tip=Revenue growth, AAPL FY26 (Sep-26) 15.1% · Computed Formula: Revenue FY26 (Sep-26) / Revenue FY25 (Sep-25) − 1 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $416,161M (2024-09-29 to 2025-09-27)"
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL revenue_growth: computed tooltip has formula",
+   "ok": true,
+   "detail": "Revenue growth, AAPL FY26 (Sep-26) 15.1% · Computed Formula: Revenue FY26 (Sep-26) / Revenue FY25 (Sep-25) − 1 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $416,161M (2024-09-29 to 2025-09-27)"
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL revenue_growth: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "KO revenue_growth: displayed value equals profile (1.9% vs 1.9%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO revenue_growth: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue growth, KO FY25 (Dec-25) 1.9% · Computed Formula: Revenue FY25 (Dec-25) / Revenue FY24 (Dec-24) − 1 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,061M (2024-01-01 to 2024-12-31)\" profile=\"Revenue growth, FY25 (Dec-25) 1.9% · Computed Formula: Revenue FY25 (Dec-25) / Revenue FY24 (Dec-24) − 1 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,061M (2024-01-01 to 2024-12-31)\""
+  },
+  {
+   "group": "1",
+   "name": "KO revenue_growth: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO revenue_growth: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"Revenues\",\"accn\":\"0001628280-26-010047\"} tip=Revenue growth, KO FY25 (Dec-25) 1.9% · Computed Formula: Revenue FY25 (Dec-25) / Revenue FY24 (Dec-24) − 1 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,061M (2024-01-01 to 2024-12-31)"
+  },
+  {
+   "group": "1-C5",
+   "name": "KO revenue_growth: computed tooltip has formula",
+   "ok": true,
+   "detail": "Revenue growth, KO FY25 (Dec-25) 1.9% · Computed Formula: Revenue FY25 (Dec-25) / Revenue FY24 (Dec-24) − 1 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,061M (2024-01-01 to 2024-12-31)"
+  },
+  {
+   "group": "1-period",
+   "name": "KO revenue_growth: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue_growth: displayed value equals profile (17.8% vs 17.8%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue_growth: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Revenue growth, MSFT FY26 (Jun-26) 17.8% · Computed Formula: Revenue FY26 (Jun-26) / Revenue FY25 (Jun-25) − 1 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $281,724M (2024-07-01 to 2025-06-30)\" profile=\"Revenue growth, FY26 (Jun-26) 17.8% · Computed Formula: Revenue FY26 (Jun-26) / Revenue FY25 (Jun-25) − 1 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $281,724M (2024-07-01 to 2025-06-30)\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT revenue_growth: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT revenue_growth: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"RevenueFromContractWithCustomerExcludingAssessedTax\",\"accn\":\"0001193125-26-323660\"} tip=Revenue growth, MSFT FY26 (Jun-26) 17.8% · Computed Formula: Revenue FY26 (Jun-26) / Revenue FY25 (Jun-25) − 1 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $281,724M (2024-07-01 to 2025-06-30)"
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT revenue_growth: computed tooltip has formula",
+   "ok": true,
+   "detail": "Revenue growth, MSFT FY26 (Jun-26) 17.8% · Computed Formula: Revenue FY26 (Jun-26) / Revenue FY25 (Jun-25) − 1 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $281,724M (2024-07-01 to 2025-06-30)"
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT revenue_growth: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 3 label \"Operating margin\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Operating margin\",\"Operating margin\",\"Operating margin\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL operating_margin: displayed value equals profile (33.0% vs 33.0%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL operating_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Operating margin, AAPL FY26 (Sep-26) 33.0% · Computed Formula: Operating income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\" profile=\"Operating margin, FY26 (Sep-26) 33.0% · Computed Formula: Operating income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL operating_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL operating_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0000320193-26-000026\"} tip=Operating margin, AAPL FY26 (Sep-26) 33.0% · Computed Formula: Operating income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL operating_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Operating margin, AAPL FY26 (Sep-26) 33.0% · Computed Formula: Operating income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL operating_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "KO operating_margin: displayed value equals profile (28.7% vs 28.7%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO operating_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Operating margin, KO FY25 (Dec-25) 28.7% · Computed Formula: Operating income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\" profile=\"Operating margin, FY25 (Dec-25) 28.7% · Computed Formula: Operating income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\""
+  },
+  {
+   "group": "1",
+   "name": "KO operating_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO operating_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001628280-26-010047\"} tip=Operating margin, KO FY25 (Dec-25) 28.7% · Computed Formula: Operating income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-C5",
+   "name": "KO operating_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Operating margin, KO FY25 (Dec-25) 28.7% · Computed Formula: Operating income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-period",
+   "name": "KO operating_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "MSFT operating_margin: displayed value equals profile (46.8% vs 46.8%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT operating_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Operating margin, MSFT FY26 (Jun-26) 46.8% · Computed Formula: Operating income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\" profile=\"Operating margin, FY26 (Jun-26) 46.8% · Computed Formula: Operating income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT operating_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT operating_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001193125-26-323660\"} tip=Operating margin, MSFT FY26 (Jun-26) 46.8% · Computed Formula: Operating income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT operating_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Operating margin, MSFT FY26 (Jun-26) 46.8% · Computed Formula: Operating income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT operating_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 4 label \"EBITDA (computed: operating income + D&A)\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"EBITDA (computed: operating income + D&A)\",\"EBITDA (computed: operating income + D&A)\",\"EBITDA (computed: operating income + D&A)\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda: displayed value equals profile (171,486 vs 171,486)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA (computed: operating income + D&A), AAPL FY26 (Sep-26) $171,486M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments.\" profile=\"EBITDA (computed: operating income + D&A), FY26 (Sep-26) $171,486M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments.\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL ebitda: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0000320193-26-000026\"} tip=EBITDA (computed: operating income + D&A), AAPL FY26 (Sep-26) $171,486M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments."
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL ebitda: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA (computed: operating income + D&A), AAPL FY26 (Sep-26) $171,486M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments."
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL ebitda: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda: shown 171,486 = round(API value/1e6)",
+   "ok": true,
+   "detail": "171486000000"
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda: displayed value equals profile (14,812 vs 14,812)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA (computed: operating income + D&A), KO FY25 (Dec-25) $14,812M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments.\" profile=\"EBITDA (computed: operating income + D&A), FY25 (Dec-25) $14,812M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments.\""
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO ebitda: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001628280-26-010047\"} tip=EBITDA (computed: operating income + D&A), KO FY25 (Dec-25) $14,812M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments."
+  },
+  {
+   "group": "1-C5",
+   "name": "KO ebitda: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA (computed: operating income + D&A), KO FY25 (Dec-25) $14,812M · Computed Formula: OperatingIncomeLoss + DepreciationDepletionAndAmortization 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments."
+  },
+  {
+   "group": "1-period",
+   "name": "KO ebitda: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda: shown 14,812 = round(API value/1e6)",
+   "ok": true,
+   "detail": "14812000000"
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda: displayed value equals profile (194,237 vs 194,237)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA (computed: operating income + D&A), MSFT FY26 (Jun-26) $194,237M · Computed Formula: OperatingIncomeLoss + (Depreciation + AmortizationOfIntangibleAssets) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments. Computed: us-gaap Depreciation + AmortizationOfIntangibleAssets, both disclosed in the notes rounded to $0.1bn. The company does not tag a us-gaap D&A total. This figure does not tie to the cash-flow line 'Depreciation, amortization, and other' (company extension tag, not in standard XBRL) and can differ from it by several percent in either direction.\" profile=\"EBITDA (computed: operating income + D&A), FY26 (Jun-26) $194,237M · Computed Formula: OperatingIncomeLoss + (Depreciation + AmortizationOfIntangibleAssets) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments. Computed: us-gaap Depreciation + AmortizationOfIntangibleAssets, both disclosed in the notes rounded to $0.1bn. The company does not tag a us-gaap D&A total. This figure does not tie to the cash-flow line 'Depreciation, amortization, and other' (company extension tag, not in standard XBRL) and can differ from it by several percent in either direction.\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT ebitda: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001193125-26-323660\"} tip=EBITDA (computed: operating income + D&A), MSFT FY26 (Jun-26) $194,237M · Computed Formula: OperatingIncomeLoss + (Depreciation + AmortizationOfIntangibleAssets) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments. Computed: us-gaap Depreciation + AmortizationOfIntangibleAssets, both disclosed in the notes rounded to $0.1bn. The company does not tag a us-gaap D&A total. This figure does not tie to the cash-flow line 'Depreciation, amortization, and other' (company extension tag, not in standard XBRL) and can differ from it by several percent in either direction."
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT ebitda: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA (computed: operating income + D&A), MSFT FY26 (Jun-26) $194,237M · Computed Formula: OperatingIncomeLoss + (Depreciation + AmortizationOfIntangibleAssets) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) Unadjusted: no add-backs for stock-based compensation, restructuring or impairments. Computed: us-gaap Depreciation + AmortizationOfIntangibleAssets, both disclosed in the notes rounded to $0.1bn. The company does not tag a us-gaap D&A total. This figure does not tie to the cash-flow line 'Depreciation, amortization, and other' (company extension tag, not in standard XBRL) and can differ from it by several percent in either direction."
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT ebitda: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda: shown 194,237 = round(API value/1e6)",
+   "ok": true,
+   "detail": "194237000000"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 5 label \"EBITDA margin\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"EBITDA margin\",\"EBITDA margin\",\"EBITDA margin\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda_margin: displayed value equals profile (35.8% vs 35.8%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA margin, AAPL FY26 (Sep-26) 35.8% · Computed Formula: EBITDA / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\" profile=\"EBITDA margin, FY26 (Sep-26) 35.8% · Computed Formula: EBITDA / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL ebitda_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL ebitda_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0000320193-26-000026\"} tip=EBITDA margin, AAPL FY26 (Sep-26) 35.8% · Computed Formula: EBITDA / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL ebitda_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA margin, AAPL FY26 (Sep-26) 35.8% · Computed Formula: EBITDA / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:OperatingIncomeLoss = $158,063M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:DepreciationDepletionAndAmortization = $13,423M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL ebitda_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda_margin: displayed value equals profile (30.9% vs 30.9%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA margin, KO FY25 (Dec-25) 30.9% · Computed Formula: EBITDA / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\" profile=\"EBITDA margin, FY25 (Dec-25) 30.9% · Computed Formula: EBITDA / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\""
+  },
+  {
+   "group": "1",
+   "name": "KO ebitda_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO ebitda_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001628280-26-010047\"} tip=EBITDA margin, KO FY25 (Dec-25) 30.9% · Computed Formula: EBITDA / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-C5",
+   "name": "KO ebitda_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA margin, KO FY25 (Dec-25) 30.9% · Computed Formula: EBITDA / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:OperatingIncomeLoss = $13,762M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:DepreciationDepletionAndAmortization = $1,050M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-period",
+   "name": "KO ebitda_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda_margin: displayed value equals profile (58.5% vs 58.5%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"EBITDA margin, MSFT FY26 (Jun-26) 58.5% · Computed Formula: EBITDA / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\" profile=\"EBITDA margin, FY26 (Jun-26) 58.5% · Computed Formula: EBITDA / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT ebitda_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT ebitda_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"OperatingIncomeLoss\",\"accn\":\"0001193125-26-323660\"} tip=EBITDA margin, MSFT FY26 (Jun-26) 58.5% · Computed Formula: EBITDA / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT ebitda_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "EBITDA margin, MSFT FY26 (Jun-26) 58.5% · Computed Formula: EBITDA / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:OperatingIncomeLoss = $155,237M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:Depreciation = $34,300M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:AmortizationOfIntangibleAssets = $4,700M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT ebitda_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 6 label \"Net margin\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Net margin\",\"Net margin\",\"Net margin\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL net_margin: displayed value equals profile (27.6% vs 27.6%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL net_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Net margin, AAPL FY26 (Sep-26) 27.6% · Computed Formula: Net income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:NetIncomeLoss = $132,175M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\" profile=\"Net margin, FY26 (Sep-26) 27.6% · Computed Formula: Net income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:NetIncomeLoss = $132,175M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL net_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL net_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"NetIncomeLoss\",\"accn\":\"0000320193-26-000026\"} tip=Net margin, AAPL FY26 (Sep-26) 27.6% · Computed Formula: Net income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:NetIncomeLoss = $132,175M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL net_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Net margin, AAPL FY26 (Sep-26) 27.6% · Computed Formula: Net income / Revenue (FY26 (Sep-26)) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:NetIncomeLoss = $132,175M (2025-09-28 to 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-28 to 2026-09-26)"
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL net_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "KO net_margin: displayed value equals profile (27.3% vs 27.3%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO net_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Net margin, KO FY25 (Dec-25) 27.3% · Computed Formula: Net income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NetIncomeLoss = $13,107M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\" profile=\"Net margin, FY25 (Dec-25) 27.3% · Computed Formula: Net income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NetIncomeLoss = $13,107M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)\""
+  },
+  {
+   "group": "1",
+   "name": "KO net_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO net_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"NetIncomeLoss\",\"accn\":\"0001628280-26-010047\"} tip=Net margin, KO FY25 (Dec-25) 27.3% · Computed Formula: Net income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NetIncomeLoss = $13,107M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-C5",
+   "name": "KO net_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Net margin, KO FY25 (Dec-25) 27.3% · Computed Formula: Net income / Revenue (FY25 (Dec-25)) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NetIncomeLoss = $13,107M (2025-01-01 to 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:Revenues = $47,941M (2025-01-01 to 2025-12-31)"
+  },
+  {
+   "group": "1-period",
+   "name": "KO net_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "MSFT net_margin: displayed value equals profile (40.3% vs 40.3%)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT net_margin: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Net margin, MSFT FY26 (Jun-26) 40.3% · Computed Formula: Net income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:NetIncomeLoss = $133,749M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\" profile=\"Net margin, FY26 (Jun-26) 40.3% · Computed Formula: Net income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:NetIncomeLoss = $133,749M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT net_margin: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT net_margin: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"NetIncomeLoss\",\"accn\":\"0001193125-26-323660\"} tip=Net margin, MSFT FY26 (Jun-26) 40.3% · Computed Formula: Net income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:NetIncomeLoss = $133,749M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT net_margin: computed tooltip has formula",
+   "ok": true,
+   "detail": "Net margin, MSFT FY26 (Jun-26) 40.3% · Computed Formula: Net income / Revenue (FY26 (Jun-26)) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:NetIncomeLoss = $133,749M (2025-07-01 to 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $331,839M (2025-07-01 to 2026-06-30)"
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT net_margin: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 7 label \"Cash & cash equivalents\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Cash & cash equivalents\",\"Cash & cash equivalents\",\"Cash & cash equivalents\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL cash: displayed value equals profile (36,305 vs 36,305)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL cash: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Cash & cash equivalents, AAPL FY26 (Sep-26) $36,305M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CashAndCashEquivalentsAtCarryingValue = $36,305M (at 2026-09-26) Excludes current marketable securities of $20,417M (us-gaap:MarketableSecuritiesCurrent, 0000320193-26-000026) and any other investment lines on the balance sheet; see filing.\" profile=\"Cash & cash equivalents, FY26 (Sep-26) $36,305M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CashAndCashEquivalentsAtCarryingValue = $36,305M (at 2026-09-26) Excludes current marketable securities of $20,417M (us-gaap:MarketableSecuritiesCurrent, 0000320193-26-000026) and any other investment lines on the balance sheet; see filing.\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL cash: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL cash: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"CashAndCashEquivalentsAtCarryingValue\",\"accn\":\"0000320193-26-000026\"} tip=Cash & cash equivalents, AAPL FY26 (Sep-26) $36,305M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CashAndCashEquivalentsAtCarryingValue = $36,305M (at 2026-09-26) Excludes current marketable securities of $20,417M (us-gaap:MarketableSecuritiesCurrent, 0000320193-26-000026) and any other investment lines on the balance sheet; see filing."
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL cash: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "AAPL cash: shown 36,305 = round(API value/1e6)",
+   "ok": true,
+   "detail": "36305000000"
+  },
+  {
+   "group": "1",
+   "name": "KO cash: displayed value equals profile (10,270 vs 10,270)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO cash: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Cash & cash equivalents, KO FY25 (Dec-25) $10,270M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:CashAndCashEquivalentsAtCarryingValue = $10,270M (at 2025-12-31) Excludes short-term investments of $3,602M (us-gaap:OtherShortTermInvestments, 0001628280-26-010047) and any other investment lines on the balance sheet; see filing.\" profile=\"Cash & cash equivalents, FY25 (Dec-25) $10,270M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:CashAndCashEquivalentsAtCarryingValue = $10,270M (at 2025-12-31) Excludes short-term investments of $3,602M (us-gaap:OtherShortTermInvestments, 0001628280-26-010047) and any other investment lines on the balance sheet; see filing.\""
+  },
+  {
+   "group": "1",
+   "name": "KO cash: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO cash: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"CashAndCashEquivalentsAtCarryingValue\",\"accn\":\"0001628280-26-010047\"} tip=Cash & cash equivalents, KO FY25 (Dec-25) $10,270M · Reported (single XBRL fact) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:CashAndCashEquivalentsAtCarryingValue = $10,270M (at 2025-12-31) Excludes short-term investments of $3,602M (us-gaap:OtherShortTermInvestments, 0001628280-26-010047) and any other investment lines on the balance sheet; see filing."
+  },
+  {
+   "group": "1-period",
+   "name": "KO cash: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "KO cash: shown 10,270 = round(API value/1e6)",
+   "ok": true,
+   "detail": "10270000000"
+  },
+  {
+   "group": "1",
+   "name": "MSFT cash: displayed value equals profile (20,935 vs 20,935)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT cash: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Cash & cash equivalents, MSFT FY26 (Jun-26) $20,935M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:CashAndCashEquivalentsAtCarryingValue = $20,935M (at 2026-06-30) Excludes short-term investments of $55,908M (us-gaap:ShortTermInvestments, 0001193125-26-323660) and any other investment lines on the balance sheet; see filing.\" profile=\"Cash & cash equivalents, FY26 (Jun-26) $20,935M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:CashAndCashEquivalentsAtCarryingValue = $20,935M (at 2026-06-30) Excludes short-term investments of $55,908M (us-gaap:ShortTermInvestments, 0001193125-26-323660) and any other investment lines on the balance sheet; see filing.\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT cash: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT cash: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"CashAndCashEquivalentsAtCarryingValue\",\"accn\":\"0001193125-26-323660\"} tip=Cash & cash equivalents, MSFT FY26 (Jun-26) $20,935M · Reported (single XBRL fact) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:CashAndCashEquivalentsAtCarryingValue = $20,935M (at 2026-06-30) Excludes short-term investments of $55,908M (us-gaap:ShortTermInvestments, 0001193125-26-323660) and any other investment lines on the balance sheet; see filing."
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT cash: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1",
+   "name": "MSFT cash: shown 20,935 = round(API value/1e6)",
+   "ok": true,
+   "detail": "20935000000"
+  },
+  {
+   "group": "1-C11",
+   "name": "row 8 label \"Total debt (incl. finance leases)\" equals the v1 label of every profile",
+   "ok": true,
+   "detail": "[\"Total debt (incl. finance leases)\",\"Total debt (incl. finance leases)\",\"Total debt (incl. finance leases)\"]"
+  },
+  {
+   "group": "1",
+   "name": "AAPL total_debt: displayed value equals profile (81,567 vs 81,567)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "AAPL total_debt: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Total debt (incl. finance leases), AAPL FY26 (Sep-26) $81,567M · Computed Formula: LongTermDebt + CommercialPaper + FinanceLeaseLiability 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:LongTermDebt = $78,114M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CommercialPaper = $1,997M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:FinanceLeaseLiability = $1,456M (at 2026-09-26) Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities.\" profile=\"Total debt (incl. finance leases), FY26 (Sep-26) $81,567M · Computed Formula: LongTermDebt + CommercialPaper + FinanceLeaseLiability 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:LongTermDebt = $78,114M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CommercialPaper = $1,997M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:FinanceLeaseLiability = $1,456M (at 2026-09-26) Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities.\""
+  },
+  {
+   "group": "1",
+   "name": "AAPL total_debt: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "AAPL total_debt: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-11-03\",\"tag\":\"LongTermDebt\",\"accn\":\"0000320193-26-000026\"} tip=Total debt (incl. finance leases), AAPL FY26 (Sep-26) $81,567M · Computed Formula: LongTermDebt + CommercialPaper + FinanceLeaseLiability 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:LongTermDebt = $78,114M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CommercialPaper = $1,997M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:FinanceLeaseLiability = $1,456M (at 2026-09-26) Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-C5",
+   "name": "AAPL total_debt: computed tooltip has formula",
+   "ok": true,
+   "detail": "Total debt (incl. finance leases), AAPL FY26 (Sep-26) $81,567M · Computed Formula: LongTermDebt + CommercialPaper + FinanceLeaseLiability 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:LongTermDebt = $78,114M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:CommercialPaper = $1,997M (at 2026-09-26) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:FinanceLeaseLiability = $1,456M (at 2026-09-26) Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-period",
+   "name": "AAPL total_debt: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-09-26 vs 2026-09-26"
+  },
+  {
+   "group": "1",
+   "name": "AAPL total_debt: shown 81,567 = round(API value/1e6)",
+   "ok": true,
+   "detail": "81567000000"
+  },
+  {
+   "group": "1",
+   "name": "KO total_debt: displayed value equals profile (45,492 vs 45,492)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "KO total_debt: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Total debt (incl. finance leases), KO FY25 (Dec-25) $45,492M · Computed Formula: LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + NotesAndLoansPayable 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligations = $42,119M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent = $1,822M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NotesAndLoansPayable = $1,551M (at 2025-12-31) The company's debt lines include finance lease obligations (tagged LongTermDebtAndCapitalLeaseObligations from FY24; the FY23 comparative is identical under both tags). Excludes operating lease liabilities.\" profile=\"Total debt (incl. finance leases), FY25 (Dec-25) $45,492M · Computed Formula: LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + NotesAndLoansPayable 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligations = $42,119M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent = $1,822M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NotesAndLoansPayable = $1,551M (at 2025-12-31) The company's debt lines include finance lease obligations (tagged LongTermDebtAndCapitalLeaseObligations from FY24; the FY23 comparative is identical under both tags). Excludes operating lease liabilities.\""
+  },
+  {
+   "group": "1",
+   "name": "KO total_debt: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "KO total_debt: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-02-20\",\"tag\":\"LongTermDebtAndCapitalLeaseObligations\",\"accn\":\"0001628280-26-010047\"} tip=Total debt (incl. finance leases), KO FY25 (Dec-25) $45,492M · Computed Formula: LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + NotesAndLoansPayable 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligations = $42,119M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent = $1,822M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NotesAndLoansPayable = $1,551M (at 2025-12-31) The company's debt lines include finance lease obligations (tagged LongTermDebtAndCapitalLeaseObligations from FY24; the FY23 comparative is identical under both tags). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-C5",
+   "name": "KO total_debt: computed tooltip has formula",
+   "ok": true,
+   "detail": "Total debt (incl. finance leases), KO FY25 (Dec-25) $45,492M · Computed Formula: LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + NotesAndLoansPayable 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligations = $42,119M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent = $1,822M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NotesAndLoansPayable = $1,551M (at 2025-12-31) The company's debt lines include finance lease obligations (tagged LongTermDebtAndCapitalLeaseObligations from FY24; the FY23 comparative is identical under both tags). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-period",
+   "name": "KO total_debt: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2025-12-31 vs 2025-12-31"
+  },
+  {
+   "group": "1",
+   "name": "KO total_debt: shown 45,492 = round(API value/1e6)",
+   "ok": true,
+   "detail": "45492000000"
+  },
+  {
+   "group": "1",
+   "name": "MSFT total_debt: displayed value equals profile (106,888 vs 106,888)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "MSFT total_debt: tooltip equals profile tooltip (compare title adds the ticker only)",
+   "ok": true,
+   "detail": "compare=\"Total debt (incl. finance leases), MSFT FY26 (Jun-26) $106,888M · Computed Formula: LongTermDebt + FinanceLeaseLiability 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:LongTermDebt = $40,294M (at 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:FinanceLeaseLiability = $66,594M (at 2026-06-30) No short-term borrowings (notes payable, short-term borrowings or commercial paper) tagged at this date. Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities.\" profile=\"Total debt (incl. finance leases), FY26 (Jun-26) $106,888M · Computed Formula: LongTermDebt + FinanceLeaseLiability 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:LongTermDebt = $40,294M (at 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:FinanceLeaseLiability = $66,594M (at 2026-06-30) No short-term borrowings (notes payable, short-term borrowings or commercial paper) tagged at this date. Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities.\""
+  },
+  {
+   "group": "1",
+   "name": "MSFT total_debt: computed mark equals profile",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1-src",
+   "name": "MSFT total_debt: tooltip shows form, filed date, tag, accn of API source",
+   "ok": true,
+   "detail": "src={\"form\":\"10-K\",\"filed\":\"2026-07-29\",\"tag\":\"LongTermDebt\",\"accn\":\"0001193125-26-323660\"} tip=Total debt (incl. finance leases), MSFT FY26 (Jun-26) $106,888M · Computed Formula: LongTermDebt + FinanceLeaseLiability 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:LongTermDebt = $40,294M (at 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:FinanceLeaseLiability = $66,594M (at 2026-06-30) No short-term borrowings (notes payable, short-term borrowings or commercial paper) tagged at this date. Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-C5",
+   "name": "MSFT total_debt: computed tooltip has formula",
+   "ok": true,
+   "detail": "Total debt (incl. finance leases), MSFT FY26 (Jun-26) $106,888M · Computed Formula: LongTermDebt + FinanceLeaseLiability 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:LongTermDebt = $40,294M (at 2026-06-30) 10-K filed 2026-07-29, accn 0001193125-26-323660, us-gaap:FinanceLeaseLiability = $66,594M (at 2026-06-30) No short-term borrowings (notes payable, short-term borrowings or commercial paper) tagged at this date. Includes finance lease liabilities reported outside the debt lines (us-gaap:FinanceLeaseLiability). Excludes operating lease liabilities."
+  },
+  {
+   "group": "1-period",
+   "name": "MSFT total_debt: source period end is the column's fiscal-year end or an instant at it",
+   "ok": true,
+   "detail": "2026-06-30 vs 2026-06-30"
+  },
+  {
+   "group": "1",
+   "name": "MSFT total_debt: shown 106,888 = round(API value/1e6)",
+   "ok": true,
+   "detail": "106888000000"
+  },
+  {
+   "group": "2",
+   "name": "AAPL header label equals expected own period FY26 (Sep-26)",
+   "ok": true,
+   "detail": "AAPL FY26 (Sep-26)"
+  },
+  {
+   "group": "2",
+   "name": "KO header label equals expected own period FY25 (Dec-25)",
+   "ok": true,
+   "detail": "KO FY25 (Dec-25)"
+  },
+  {
+   "group": "2",
+   "name": "MSFT header label equals expected own period FY26 (Jun-26)",
+   "ok": true,
+   "detail": "MSFT FY26 (Jun-26)"
+  },
+  {
+   "group": "C4",
+   "name": "not-reported cash: compare cell reads exactly \"not reported\"",
+   "ok": true,
+   "detail": "not reported"
+  },
+  {
+   "group": "C4",
+   "name": "not-reported cash: compare cell text+tooltip identical to profile",
+   "ok": true,
+   "detail": "cmp=\"not reported|Cash & cash equivalents, MSFT FY26 (Jun-26) not reported: Not tagged in standard XBRL.\" prof=\"not reported|Cash & cash equivalents, FY26 (Jun-26) not reported: Not tagged in standard XBRL.\""
+  },
+  {
+   "group": "C4",
+   "name": "not-reported cash: other column (KO) unaffected",
+   "ok": true,
+   "detail": "10,270"
+  },
+  {
+   "group": "C4",
+   "name": "n.m. ebitda_margin: compare cell reads exactly \"n.m.\"",
+   "ok": true,
+   "detail": "n.m."
+  },
+  {
+   "group": "C4",
+   "name": "n.m. ebitda_margin: compare cell text+tooltip identical to profile",
+   "ok": true,
+   "detail": "cmp=\"n.m.|EBITDA margin, MSFT FY26 (Jun-26) Not meaningful: Not meaningful: test reason (revenue not positive).\" prof=\"n.m.|EBITDA margin, FY26 (Jun-26) Not meaningful: Not meaningful: test reason (revenue not positive).\""
+  },
+  {
+   "group": "C4",
+   "name": "n.m. ebitda_margin: other column (KO) unaffected",
+   "ok": true,
+   "detail": "30.9%"
+  },
+  {
+   "group": "C4",
+   "name": "n.m. tooltip carries the reason",
+   "ok": true,
+   "detail": "EBITDA margin, MSFT FY26 (Jun-26) Not meaningful: Not meaningful: test reason (revenue not positive)."
+  },
+  {
+   "group": "C4",
+   "name": "not-reported ebitda: compare cell reads exactly \"not reported\"",
+   "ok": true,
+   "detail": "not reported"
+  },
+  {
+   "group": "C4",
+   "name": "not-reported ebitda: compare cell text+tooltip identical to profile",
+   "ok": true,
+   "detail": "cmp=\"not reported|EBITDA (computed: operating income + D&A), MSFT FY26 (Jun-26) not reported: Not tagged in standard XBRL.\" prof=\"not reported|EBITDA (computed: operating income + D&A), FY26 (Jun-26) not reported: Not tagged in standard XBRL.\""
+  },
+  {
+   "group": "C4",
+   "name": "not-reported ebitda: other column (KO) unaffected",
+   "ok": true,
+   "detail": "14,812"
+  },
+  {
+   "group": "1-filing",
+   "name": "AAPL revenue shown \"478,834\" = filing Revenue (filing R3 Net sales) -> \"478,834\"",
+   "ok": true,
+   "detail": "shown 478,834 expected 478,834"
+  },
+  {
+   "group": "1-filing",
+   "name": "AAPL operating_margin shown \"33.0%\" = filing 158,063 / 478,834 -> \"33.0%\"",
+   "ok": true,
+   "detail": "shown 33.0% expected 33.0%"
+  },
+  {
+   "group": "1-filing",
+   "name": "AAPL cash shown \"36,305\" = filing R5 cash -> \"36,305\"",
+   "ok": true,
+   "detail": "shown 36,305 expected 36,305"
+  },
+  {
+   "group": "1-filing",
+   "name": "KO revenue shown \"47,941\" = filing R3 -> \"47,941\"",
+   "ok": true,
+   "detail": "shown 47,941 expected 47,941"
+  },
+  {
+   "group": "1-filing",
+   "name": "KO net_margin shown \"27.3%\" = filing 13,107 / 47,941 -> \"27.3%\"",
+   "ok": true,
+   "detail": "shown 27.3% expected 27.3%"
+  },
+  {
+   "group": "1-filing",
+   "name": "KO cash shown \"10,270\" = filing R5 cash -> \"10,270\"",
+   "ok": true,
+   "detail": "shown 10,270 expected 10,270"
+  },
+  {
+   "group": "1-filing",
+   "name": "MSFT operating_margin shown \"46.8%\" = filing 155,237 / 331,839 -> \"46.8%\"",
+   "ok": true,
+   "detail": "shown 46.8% expected 46.8%"
+  },
+  {
+   "group": "1-filing",
+   "name": "MSFT net_margin shown \"40.3%\" = filing 133,749 / 331,839 -> \"40.3%\"",
+   "ok": true,
+   "detail": "shown 40.3% expected 40.3%"
+  },
+  {
+   "group": "1-filing",
+   "name": "MSFT cash shown \"20,935\" = filing R4 cash -> \"20,935\"",
+   "ok": true,
+   "detail": "shown 20,935 expected 20,935"
+  },
+  {
+   "group": "1-filing",
+   "name": "KO total debt >= sum of R5 debt lines (finance leases add)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "2-C2",
+   "name": "note present, visible, above table",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "2-C2",
+   "name": "note names AAPL Sep-26, KO Dec-25, MSFT Jun-26 and 'not aligned'",
+   "ok": true,
+   "detail": "Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25, MSFT ends Jun-26 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period."
+  },
+  {
+   "group": "2-C2",
+   "name": "note months apart = 9 (Dec-25 to Sep-26)",
+   "ok": true,
+   "detail": "Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25, MSFT ends Jun-26 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period."
+  },
+  {
+   "group": "2-C3",
+   "name": "AAPL 53-week warning shown",
+   "ok": true,
+   "detail": "AAPL: FY23 (Sep-23) is a 53-week fiscal year; growth versus adjacent years is not like-for-like. MSFT: D&A is computed for FY22 (Jun-22), FY23 (Jun-23), FY24 (Jun-24), FY25 (Jun-25), FY26 (Jun-26) as us-gaap Depreciation + AmortizationOfIntangibleAssets because the company does not tag a us-gaap D&A total. It does not tie to the cash-flow statement's D&A line and can differ from it by several percent in either direction; EBITDA, EBITDA growth and EBITDA margin inherit the difference."
+  },
+  {
+   "group": "2-C3",
+   "name": "MSFT computed D&A warning shown",
+   "ok": true,
+   "detail": "AAPL: FY23 (Sep-23) is a 53-week fiscal year; growth versus adjacent years is not like-for-like. MSFT: D&A is computed for FY22 (Jun-22), FY23 (Jun-23), FY24 (Jun-24), FY25 (Jun-25), FY26 (Jun-26) as us-gaap Depreciation + AmortizationOfIntangibleAssets because the company does not tag a us-gaap D&A total. It does not tie to the cash-flow statement's D&A line and can differ from it by several percent in either direction; EBITDA, EBITDA growth and EBITDA margin inherit the difference."
+  },
+  {
+   "group": "2-C3",
+   "name": "AAPL warning verbatim: FY23 (Sep-23) is a 53-week fiscal year; ...",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "2-C3",
+   "name": "MSFT warning verbatim: D&A is computed for FY22 (Jun-22), FY23 ...",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "2-C2",
+   "name": "AAPL,MSFT note exists (Jun-26 vs Sep-26 ~ 3 months)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "1",
+   "name": "compare page no console/page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "C10",
+   "name": "order MSFT,AAPL,KO kept",
+   "ok": true,
+   "detail": "Latest fiscal year,MSFT,AAPL,KO"
+  },
+  {
+   "group": "C10",
+   "name": "reload gives same order",
+   "ok": true,
+   "detail": "Latest fiscal year,MSFT,AAPL,KO"
+  },
+  {
+   "group": "C10",
+   "name": "form submit pushes shareable URL ?compare=KO,MSFT",
+   "ok": true,
+   "detail": "http://127.0.0.1:4391/?compare=KO,MSFT"
+  },
+  {
+   "group": "3-C8",
+   "name": "duplicate counted once, says AAPL listed twice",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | AAPL was listed twice; counted once. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 "
+  },
+  {
+   "group": "3-C8",
+   "name": "invalid entry named and reason given, others compared",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | \"$$$\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are no"
+  },
+  {
+   "group": "3-C7",
+   "name": "first 3 compared, message names ignored",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | Compared the first 3: ignored JPM, WMT. | AAPL: Apple Inc. · KO: Coca Cola Co · MSFT: Microsoft Corp | Fiscal years are not aligned: AAPL ends Sep-26"
+  },
+  {
+   "group": "3-C6",
+   "name": "1 ticker: no table, 'Enter two or three tickers', field retained",
+   "ok": true,
+   "detail": "AAPL Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | Enter two or three tickers. Only AAPL is valid so"
+  },
+  {
+   "group": "3-C6",
+   "name": "0 tickers: no table, instruction with example link",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "3",
+   "name": "lowercase accepted -> AAPL,KO",
+   "ok": true,
+   "detail": "AAPL,KO"
+  },
+  {
+   "group": "3",
+   "name": "BRK.B normalized to BRK-B (not dropped as invalid) and reported as failed/unknown with next step",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | BRK-B: No data for BRK-B. Fixture mode serves only AAPL, MSFT and KO. Next step: check the spelling and edit the list above, or try again. | Only AAPL loaded, so there is nothing to compare. Fix the ticker above, or open the AAPL profile."
+  },
+  {
+   "group": "3-C9",
+   "name": "BRK-B fails alone, AAPL & KO still compared",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | BRK-B: No data for BRK-B. Fixture mode serves only AAPL, MSFT and KO. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not ali"
+  },
+  {
+   "group": "3-C9",
+   "name": "unknown ticker: others compared; error names ticker + next step",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26,"
+  },
+  {
+   "group": "3-C9",
+   "name": "2 requested, 1 fails: no table, error + 'only AAPL loaded' + link",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. Next step: check the spelling and edit the list above, or try again. | Only AAPL loaded, so there is nothing to compare. Fix the ticker above, or open the AAPL profile."
+  },
+  {
+   "group": "3-C9",
+   "name": "all fail: no table, each error shown with next step",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. Next step: check the spelling and edit the list above, or try again. | YYYY: No SEC registrant found for ticker YYYY. Next step: check the spelling and edit the list above, or try again."
+  },
+  {
+   "group": "3",
+   "name": "space separated accepted",
+   "ok": true,
+   "detail": "AAPL,KO,MSFT"
+  },
+  {
+   "group": "3-C8",
+   "name": "over-long entry ignored with message, truncated display",
+   "ok": true,
+   "detail": "Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | \"AAAAAAAAAAAAAAAAAAAA…\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | AAPL: Apple Inc. · KO: Coca Cola Co | F"
+  },
+  {
+   "group": "3-sec",
+   "name": "html in entry is shown as text, nothing executed",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "3-C9",
+   "name": "HTTP 422 on KO: AAPL, MSFT compared; KO error with next step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "3-C9",
+   "name": "HTTP 422: error message conveys server reason",
+   "ok": true,
+   "detail": "KO: KO isn't supported yet (foreign/IFRS filer or no US GAAP data). The other companies are still compared below. Next step: check the spelling and edit the list above, or try again."
+  },
+  {
+   "group": "3-C9",
+   "name": "HTTP 502 on KO: AAPL, MSFT compared; KO error with next step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "3-C9",
+   "name": "HTTP 502: error message conveys server reason",
+   "ok": true,
+   "detail": "KO: SEC or FRED didn't respond. Try again in a minute. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again."
+  },
+  {
+   "group": "3-C9",
+   "name": "network failure: errors shown, no table, next step",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4",
+   "name": "all 24 number cells reachable by Tab (got 24)",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4",
+   "name": "focus ring: tab stops include region, ticker links, cells in row-major order",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4",
+   "name": "focused cell has a visible focus indicator",
+   "ok": true,
+   "detail": "{\"outline\":\"solid 2px\",\"shadow\":\"none\"}"
+  },
+  {
+   "group": "4",
+   "name": "tooltip visible on focus",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4",
+   "name": "Enter opens sources panel and jumps to the cell's entry",
+   "ok": true,
+   "detail": "{\"hash\":\"#src-1\",\"open\":true,\"target\":{\"visible\":true,\"text\":\"Revenue, AAPL FY26 (Sep-26): $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-\"}}"
+  },
+  {
+   "group": "4",
+   "name": "source entry names the AAPL 10-K accession",
+   "ok": true,
+   "detail": "Revenue, AAPL FY26 (Sep-26): $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-"
+  },
+  {
+   "group": "4",
+   "name": "Enter on all 24 cells lands on an entry containing that cell's accn",
+   "ok": true,
+   "detail": "0 mismatches"
+  },
+  {
+   "group": "4",
+   "name": "Escape hides the tooltip",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4",
+   "name": "no errors during keyboard use",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "group": "4-390",
+   "name": "?compare=AAPL,KO,MSFT: no horizontal page scroll (scrollWidth 390 <= 390)",
+   "ok": true,
+   "detail": "{\"sw\":390,\"cw\":390,\"bw\":390}"
+  },
+  {
+   "group": "4-390",
+   "name": "tooltip visible and inside viewport at 390px",
+   "ok": true,
+   "detail": "{\"hidden\":false,\"l\":8,\"r\":382,\"vw\":390}"
+  },
+  {
+   "group": "4-390",
+   "name": "?compare=AAPL,aapl,$$$,KO,MSFT,JPM: no horizontal page scroll (scrollWidth 390 <= 390)",
+   "ok": true,
+   "detail": "{\"sw\":390,\"cw\":390,\"bw\":390}"
+  },
+  {
+   "group": "4-390",
+   "name": "?compare=AAPL,ZZZZ,KO: no horizontal page scroll (scrollWidth 390 <= 390)",
+   "ok": true,
+   "detail": "{\"sw\":390,\"cw\":390,\"bw\":390}"
+  },
+  {
+   "group": "4-390",
+   "name": "?compare=AAPL: no horizontal page scroll (scrollWidth 390 <= 390)",
+   "ok": true,
+   "detail": "{\"sw\":390,\"cw\":390,\"bw\":390}"
+  }
+ ],
+ "log": [
+  "Compare headers: [\"Latest fiscal year\",\"AAPL FY26 (Sep-26)\",\"KO FY25 (Dec-25)\",\"MSFT FY26 (Jun-26)\"]",
+  "not-reported/cash: compare cell \"not reported\" tooltip \"Cash & cash equivalents, MSFT FY26 (Jun-26) not reported: Not tagged in standard XBRL.\"",
+  "n.m./ebitda_margin: compare cell \"n.m.\" tooltip \"EBITDA margin, MSFT FY26 (Jun-26) Not meaningful: Not meaningful: test reason (revenue not positive).\"",
+  "not-reported/ebitda: compare cell \"not reported\" tooltip \"EBITDA (computed: operating income + D&A), MSFT FY26 (Jun-26) not reported: Not tagged in standard XBRL.\"",
+  "MSFT revenue parsed from R2: 331839",
+  "KO debt lines in R5 sum to 45492; compare shows 45,492 (difference = finance leases per tooltip: Total debt (incl. finance leases), KO FY25 (Dec-25) $45,492M · Computed Formula: LongTermDebtAndCapitalLeaseObligations + LongTermDebtAndCapitalLeaseObligationsCurrent + NotesAndLoansPayable 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligations = $42,119M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:LongTermDebtAndCapitalLeaseObligationsCurrent = $1,822M (at 2025-12-31) 10-K filed 2026-02-20, accn 0001628280-26-010047, us-gaap:NotesAndLoansPayable = $1,551M (at 2025-12-31) The company's debt lines include finance lease obligations (tagged LongTermDebtAndCapitalLeaseObligations from FY24; the FY23 comparative is identical under both tags). Excludes operating lease liabilities.)",
+  "Period note: Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25, MSFT ends Jun-26 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period.",
+  "AAPL,MSFT note: Fiscal years are not aligned: AAPL ends Sep-26, MSFT ends Jun-26 (up to 3 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period.",
+  "after Back: url=http://127.0.0.1:4391/?compare=MSFT,AAPL,KO heads=Latest fiscal year,KO,MSFT,Latest fiscal year,MSFT,AAPL,KO",
+  "INPUT duplicate (?compare=AAPL,aapl,KO): table=true cols=AAPL/KO field=\"AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | AAPL was listed twice; counted once. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | Revenue\t478,8341\t47,9412 | Revenue growth\t15.1%c3\t1.9%c4 | Operating margin\t33.0%c5\t28.7%c6 | EBITDA (computed: operating income + D&A)\t171,486c7\t",
+  "INPUT invalid (?compare=AAPL,$$$,KO): table=true cols=AAPL/KO field=\"AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | \"$$$\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | Revenue\t478,8341\t47,9412 | Revenue growth\t15.1%c3\t1.9%c4 | Operating margin\t33.0%c5\t28.7%c6 |",
+  "INPUT more than 3 (?compare=AAPL,KO,MSFT,JPM,WMT): table=true cols=AAPL/KO/MSFT field=\"AAPL, KO, MSFT\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | Compared the first 3: ignored JPM, WMT. | AAPL: Apple Inc. · KO: Coca Cola Co · MSFT: Microsoft Corp | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25, MSFT ends Jun-26 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | \tMSFT | FY26 (Jun-26) | Revenue\t478,8341\t47,9412\t331,8393 | Revenue growth\t15.1%c4\t1.9%c5\t17.8%c6 | Op",
+  "INPUT one ticker (?compare=AAPL): table=false cols= field=\"AAPL\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | Enter two or three tickers. Only AAPL is valid so far: add one or two more above, for example AAPL, KO, MSFT.",
+  "INPUT zero tickers (?compare=): table=false cols= field=\"\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | Enter two or three tickers separated by commas, for example AAPL, KO, MSFT.",
+  "INPUT lowercase (?compare=aapl,ko): table=true cols=AAPL/KO field=\"AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | Revenue\t478,8341\t47,9412 | Revenue growth\t15.1%c3\t1.9%c4 | Operating margin\t33.0%c5\t28.7%c6 | EBITDA (computed: operating income + D&A)\t171,486c7\t14,812c8 | EBITDA margin\t35.8%c9\t30.9%c",
+  "INPUT BRK.B style (?compare=BRK.B,AAPL): table=false cols= field=\"BRK-B, AAPL\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | BRK-B: No data for BRK-B. Fixture mode serves only AAPL, MSFT and KO. Next step: check the spelling and edit the list above, or try again. | Only AAPL loaded, so there is nothing to compare. Fix the ticker above, or open the AAPL profile.",
+  "INPUT BRK.B with 2 good (?compare=BRK.B,AAPL,KO): table=true cols=AAPL/KO field=\"BRK-B, AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | BRK-B: No data for BRK-B. Fixture mode serves only AAPL, MSFT and KO. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) ",
+  "INPUT partial failure (?compare=AAPL,ZZZZ,KO): table=true cols=AAPL/KO field=\"AAPL, ZZZZ, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | Revenue\t478,8341\t47,9",
+  "INPUT one of two fails (?compare=AAPL,ZZZZ): table=false cols= field=\"AAPL, ZZZZ\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. Next step: check the spelling and edit the list above, or try again. | Only AAPL loaded, so there is nothing to compare. Fix the ticker above, or open the AAPL profile.",
+  "INPUT all fail (?compare=ZZZZ,YYYY): table=false cols= field=\"ZZZZ, YYYY\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | ZZZZ: No SEC registrant found for ticker ZZZZ. Next step: check the spelling and edit the list above, or try again. | YYYY: No SEC registrant found for ticker YYYY. Next step: check the spelling and edit the list above, or try again.",
+  "INPUT separators (?compare=AAPL%20KO%20MSFT): table=true cols=AAPL/KO/MSFT field=\"AAPL, KO, MSFT\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | AAPL: Apple Inc. · KO: Coca Cola Co · MSFT: Microsoft Corp | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25, MSFT ends Jun-26 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | \tMSFT | FY26 (Jun-26) | Revenue\t478,8341\t47,9412\t331,8393 | Revenue growth\t15.1%c4\t1.9%c5\t17.8%c6 | Operating margin\t33.0%c7\t28.7%c8\t46.8%c9 | E",
+  "INPUT long garbage (?compare=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA,AAPL,KO): table=true cols=AAPL/KO field=\"AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | \"AAAAAAAAAAAAAAAAAAAA…\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal year from its 10-K XBRL data. $ in millions. | Latest fiscal year\tAAPL | FY26 (Sep-26) | \tKO | FY25 (Dec-25) | Revenue\t478,8341\t47,9412 | Revenue growth\t15.1%c3\t1.9%c4 | Operating margin",
+  "INPUT html injection (?compare=%3Cimg%20src%3Dx%20onerror%3Dalert(1)%3E%2CAAPL%2CKO): table=true cols=AAPL/KO field=\"AAPL, KO\"\n   Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | \"<img\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | \"src=x\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | \"onerror=alert(1)>\" was ignored: not a valid ticker (letters, digits and hyphens, up to 10 characters). | AAPL: Apple Inc. · KO: Coca Cola Co | Fiscal years are not aligned: AAPL ends Sep-26, KO ends Dec-25 (up to 9 months apart). Each column shows that company's own latest fiscal year; nothing is adjusted to a common period. | Each company's latest fiscal yea",
+  "HTTP 422 on KO: KO: KO isn't supported yet (foreign/IFRS filer or no US GAAP data). The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | cols=AAPL,MSFT",
+  "HTTP 502 on KO: KO: SEC or FRED didn't respond. Try again in a minute. The other companies are still compared below. Next step: check the spelling and edit the list above, or try again. | cols=AAPL,MSFT",
+  "Network down: Compare companies | Tickers to compare (2 or 3, separated by commas) | Compare | To add a company, type its ticker after the others and press Enter. | AAPL: Couldn't reach the server. Check your connection and try again. Next step: check the spelling and edit the list above, or try again. | KO: Couldn't reach the server. Check your connection and try again. Next step: check the spelling and edit the list above, or try again.",
+  "Focus style on a cell: {\"outline\":\"solid 2px\",\"shadow\":\"none\"}",
+  "Enter on AAPL revenue: {\"hash\":\"#src-1\",\"open\":true,\"target\":{\"visible\":true,\"text\":\"Revenue, AAPL FY26 (Sep-26): $478,834M · Reported (single XBRL fact) 10-K filed 2026-11-03, accn 0000320193-26-000026, us-gaap:RevenueFromContractWithCustomerExcludingAssessedTax = $478,834M (2025-09-\"}}",
+  "390px table-wrap: {\"sw\":400,\"cw\":358,\"ov\":\"auto\"} (inner scroll is acceptable if page itself does not scroll)"
+ ]
+}
