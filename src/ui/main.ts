@@ -6,7 +6,8 @@ import { describeSource, fiscalYearEndText, formatLong, formatValue, macroDateTe
 import { normalizeTickerUi } from "./ticker";
 import { BRIEF_EMPTY, buildBrief } from "../insights/brief";
 import { buildComparison, COMPARE_ROWS, MIN_COMPARE, parseCompare, partitionResults } from "../insights/compare";
-import { profileCsv } from "../insights/csv";
+import { buildExport, exportFilename, profileCsv } from "../insights/csv";
+import { buildXlsx } from "../insights/xlsx";
 import "./styles.css";
 
 /** n = footnote number (0 when the cell has no source and so gets no footnote); pl = print source letters. */
@@ -323,10 +324,9 @@ function briefSection(p: Profile): HTMLElement | null {
     list);
 }
 
-function downloadCsv(p: Profile) {
-  const blob = new Blob([profileCsv(p)], { type: "text/csv;charset=utf-8" });
+function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
-  const a = el("a", { href: url, download: `${p.company.ticker}-company-teardown.csv` });
+  const a = el("a", { href: url, download: filename });
   document.body.append(a);
   a.click();
   a.remove();
@@ -334,10 +334,13 @@ function downloadCsv(p: Profile) {
 }
 
 function actions(p: Profile): HTMLElement {
-  const exportBtn = el("button", { type: "button", class: "btn" }, "Export to Excel (CSV)");
-  exportBtn.addEventListener("click", () => downloadCsv(p));
+  const xlsxBtn = el("button", { type: "button", class: "btn", "data-export": "xlsx" }, "Download Excel (.xlsx)");
+  xlsxBtn.addEventListener("click", () =>
+    download(new Blob([buildXlsx(buildExport(p)) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), exportFilename(p.company.ticker, "xlsx", new Date())));
+  const csvBtn = el("button", { type: "button", class: "btn btn-ghost", "data-export": "csv" }, "Download CSV");
+  csvBtn.addEventListener("click", () => download(new Blob([profileCsv(p)], { type: "text/csv;charset=utf-8" }), exportFilename(p.company.ticker, "csv", new Date())));
   const cmp = el("a", { class: "btn btn-ghost", href: `/?compare=${p.company.ticker}`, "data-compare": p.company.ticker }, "Compare with others");
-  return el("p", { class: "actions screen-only" }, exportBtn, cmp);
+  return el("p", { class: "actions screen-only" }, xlsxBtn, csvBtn, cmp);
 }
 
 function render(p: Profile) {
