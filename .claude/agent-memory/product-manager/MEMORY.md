@@ -15,4 +15,5 @@ This file loads into my prompt at startup (first 200 lines / 25 KB). I keep it s
 - Priority order: correctness and sourcing > company coverage > polish > features.
 
 ## Learned
+- 2026-12-13: v2 PRD is `docs/product/v2-prd.md` (customer: interview-prep undergrads; build order Brief, Compare, Export, Landing, Mobile/errors). The user's draft commit 3f4318a had brief claims with no numeric basis, citations per item not per sentence, CSV only, and notes dropped for sourced cells. Check landing copy against shipped features (it promised Excel before xlsx existed).
 <!-- Append dated bullets: - YYYY-MM-DD: <lesson> (why it matters). Remove entries that are no longer true. -->
