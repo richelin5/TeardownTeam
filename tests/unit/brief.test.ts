@@ -5,10 +5,10 @@
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import type { Metric, Profile, Row } from "../../src/contracts/profile";
+import type { Metric, Profile, Row, SecSource } from "../../src/contracts/profile";
 import { isFinancialSic } from "../../src/data/resolver";
 import { BRIEF_EMPTY, NOT_ENOUGH, THRESHOLDS, buildBrief, isFinancialSicBrief, type Brief, type BriefSentence } from "../../src/insights/brief";
-import { formatLong, formatValue, safeUrl } from "../../src/ui/format";
+import { formatLong, formatSourceValue, formatValue, safeUrl } from "../../src/ui/format";
 import { profile, row } from "../helpers";
 
 const clone = (p: Profile) => structuredClone(p) as Profile;
@@ -42,7 +42,7 @@ function setMacro(m: Metric) {
 const NUM = /(?<![A-Za-z0-9.,-])\$?\d[\d,]*(?:\.\d+)?(?:%|M| pp)?/g;
 const NEGATIVE_WORDS = /\b(declined|down|fell|lower|contraction)\b/;
 const CHARACTERIZE = /\b(grew|fell|rose|slipped|squeezed|up|down|flat|declined|expansion|contraction)\b/;
-const THRESHOLD_TEXT = [`${THRESHOLDS.marginChangePp.toFixed(1)} pp`, `${THRESHOLDS.growthSlowdownPp.toFixed(1)} pp`, `${THRESHOLDS.debtRisePct}%`, `${THRESHOLDS.aboveTrendPp.toFixed(1)} pp`];
+const THRESHOLD_TEXT = [`${THRESHOLDS.revenueDeclinePct.toFixed(1)}%`, `${THRESHOLDS.netIncomeDeclinePct.toFixed(1)}%`, `${THRESHOLDS.marginChangePp.toFixed(1)} pp`, `${THRESHOLDS.growthSlowdownPp.toFixed(1)} pp`, `${THRESHOLDS.debtRisePct}%`, `${THRESHOLDS.aboveTrendPp.toFixed(1)} pp`];
 
 /** Numbers in a sentence after removing fiscal labels, FRED dates, tenors and the stated formulas. */
 function numbersIn(s: BriefSentence, p: Profile): string[] {
@@ -59,6 +59,7 @@ function numbersIn(s: BriefSentence, p: Profile): string[] {
 const unparen = (s: string) => s.replace(/^\((.*)\)$/, "$1");
 
 function recompute(d: BriefSentence["derived"][number]): number {
+  if (d.kind === "less_component") return d.inputs[0]!.metric.value! - d.components![0]!.source.value;
   const [a, b] = d.inputs.map((x) => x.metric.value!) as [number, number];
   if (d.kind === "cagr") return (b / a) ** (1 / d.periods!) - 1;
   if (d.kind === "pp_change") return b - a;
@@ -94,17 +95,34 @@ function checkBrief(p: Profile, b: Brief) {
         expect(c.metric.sources.length).toBeGreaterThan(0);
         for (const src of c.metric.sources) expect(safeUrl(src.url)).not.toBeNull();
       }
+      // Quoted inputs (finding 1): the cell's own SecSource object, cell cited, tag named, value shown as in the tooltip.
+      for (const q of s.quotes) {
+        expect(s.cites).toContain(q.citation);
+        expect(q.citation.metric.sources).toContain(q.source);
+        expect(s.text).toContain(`${q.source.taxonomy}:${q.source.tag}`);
+        expect(q.display).toBe(formatSourceValue("USD", q.source.value));
+        expect(s.text).toContain(q.display);
+      }
       // Derived figures: inputs are cited, the formula is in the text, the value and display recompute.
       for (const d of s.derived) {
         for (const x of d.inputs) expect(s.cites).toContain(x);
-        expect(s.text).toContain(`${d.display} (computed: ${d.formula})`);
+        for (const q of d.components ?? []) {
+          expect(s.cites).toContain(q.citation);
+          expect(q.citation.metric.sources).toContain(q.source);
+        }
+        expect(s.text).toContain(d.display);
+        expect(s.text).toContain(`(computed: ${d.formula})`);
+        if (d.kind !== "less_component") expect(s.text).toContain(`${d.display} (computed: ${d.formula})`);
         expect(d.value).toBeCloseTo(recompute(d), 12);
-        const disp = d.kind === "pp_change" ? `${Math.abs(d.value * 100).toFixed(1)} pp` : formatValue({ ...d.inputs[0].metric, unit: "ratio", value: d.value });
+        const disp = d.kind === "pp_change" ? `${Math.abs(d.value * 100).toFixed(1)} pp`
+          : d.kind === "less_component" ? formatSourceValue("USD", d.value)
+          : formatValue({ ...d.inputs[0]!.metric, unit: "ratio", value: d.value });
         expect(d.display).toBe(disp);
       }
-      // B8: every number is the display string of a cited cell or a derived figure.
+      // B8: every number is the display string of a cited cell, a quoted input of a cited cell, or a derived figure.
       const allowed = new Set<string>();
       for (const c of s.cites) for (const f of [formatValue(c.metric), formatLong(c.metric)]) allowed.add(unparen(f));
+      for (const q of s.quotes) allowed.add(q.display);
       for (const d of s.derived) allowed.add(unparen(d.display));
       if (s.kind === "rule-note") THRESHOLD_TEXT.forEach((x) => allowed.add(x));
       for (const n of numbersIn(s, p)) expect(allowed, `"${n}" in: ${s.text}`).toContain(n);
@@ -127,9 +145,11 @@ const outline = (b: Brief) => b.items.map((i) => ({ kind: i.kind, rule: i.rule, 
 // ---------------------------------------------------------------- goldens (B1, B5, B8, B9)
 
 const RATES_DEF = [
-  "In a DCF, the 10-year Treasury yield is the usual proxy for the risk-free rate, so a higher yield means a higher discount rate and a lower present value for the same cash flows, all else equal.",
-  "Short-term rates such as fed funds are the reference for interest earned on cash and for the cost of floating-rate borrowing.",
+  "In a DCF, the 10-year Treasury yield is a common proxy for the risk-free rate in the discount rate (WACC); all else equal, a higher risk-free rate means a higher discount rate and a lower present value of the same cash flows.",
+  "Fed funds is the overnight interbank rate at the center of Federal Reserve policy; yields on cash and money-market investments, and SOFR, the main benchmark for US floating-rate loans, generally move with it.",
 ];
+const ORGANIC = "Reported revenue growth includes the effects of currency moves, acquisitions and divestitures; organic growth, which excludes them, is a non-GAAP figure that is not in XBRL.";
+const CASH_EXCL = "The cash line excludes the short-term investments and marketable securities reported on other balance-sheet lines (amount in the cash footnote), so total debt minus this cash figure is not net debt and overstates it.";
 const FRED = [
   "The 10-year Treasury yield was 4.91% as of 2026-11-24 (FRED DGS10).",
   "The effective federal funds rate averaged 3.88% in Oct-2026 (FRED FEDFUNDS, monthly average).",
@@ -148,12 +168,12 @@ const GOLDEN: Record<"AAPL" | "MSFT" | "KO", ReturnType<typeof outline>> = {
     { kind: "point", rule: "P3", status: "ok", title: "EBITDA and net income", sentences: [
       "EBITDA (computed: operating income + D&A, unadjusted) was $171,486M in FY26 (Sep-26), a 35.8% EBITDA margin.",
       "Net income was $132,175M in FY26 (Sep-26), a 27.6% net margin."] },
-    { kind: "risk", rule: "R6", status: "ok", title: "Risk to probe: high comparison base", sentences: [
-      `Revenue growth of 15.1% in FY26 (Sep-26) compares with a 4-year revenue CAGR from FY22 (Sep-22) to FY26 (Sep-26) of 5.0% ${CAGR_F}.`,
-      "Growth in the next fiscal year is measured against FY26 (Sep-26) revenue of $478,834M."] },
+    { kind: "risk", rule: "R6", status: "ok", title: "Risk to probe: growth above its multi-year trend", sentences: [
+      `Revenue growth of 15.1% in FY26 (Sep-26) compares with a 4-year revenue CAGR from FY22 (Sep-22) to FY26 (Sep-26) of 5.0% ${CAGR_F}.`] },
     { kind: "rates", rule: "X1", status: "ok", title: "Rates angle", sentences: [
       ...FRED,
-      `At FY26 (Sep-26) year-end, ${DEBT} was $81,567M and cash & cash equivalents were $36,305M; ${CASH_NOTE}`,
+      `At FY26 (Sep-26) year-end, ${DEBT} was $81,567M and cash & cash equivalents were $36,305M.`,
+      CASH_EXCL,
       ...RATES_DEF] },
   ],
   MSFT: [
@@ -164,14 +184,16 @@ const GOLDEN: Record<"AAPL" | "MSFT" | "KO", ReturnType<typeof outline>> = {
       "Operating margin (operating income / revenue) was 46.8% in FY26 (Jun-26) versus 42.1% in FY22 (Jun-22), an expansion of 4.7 pp (computed: ending margin − beginning margin)."] },
     { kind: "point", rule: "P3", status: "ok", title: "EBITDA and net income", sentences: [
       "EBITDA (computed: operating income + D&A, unadjusted) was $194,237M in FY26 (Jun-26), a 58.5% EBITDA margin.",
-      "D&A for FY26 (Jun-26) is itself computed (depreciation + amortization of intangibles) because the company does not tag a D&A total; it does not tie to the cash-flow line, and EBITDA inherits the difference.",
+      "D&A for FY26 (Jun-26) is itself computed (depreciation + amortization of intangibles) because the company does not tag a standard us-gaap D&A total; it does not tie to the cash-flow line 'Depreciation, amortization, and other', and EBITDA inherits the difference.",
       "Net income was $133,749M in FY26 (Jun-26), a 40.3% net margin."] },
-    { kind: "risk", rule: "R5", status: "ok", title: "Risk to probe: rising debt", sentences: [
+    { kind: "risk", rule: "R5", status: "ok", title: "Risk to probe: rising debt (incl. finance leases)", sentences: [
       "Total debt (incl. finance leases; computed: sum of the tagged debt and finance lease lines) rose from $64,683M at FY22 (Jun-22) year-end to $106,888M at FY26 (Jun-26) year-end, an increase of 65.2% (computed: ending / beginning − 1).",
-      "The FY26 (Jun-26) figure includes finance lease liabilities that the company presents outside its debt lines (see its source note)."] },
+      "Both totals include finance lease liabilities, which the company presents outside its debt lines: $14,902M at FY22 (Jun-22) year-end and $66,594M at FY26 (Jun-26) year-end (us-gaap:FinanceLeaseLiability, in each total's sources).",
+      "Excluding them, total debt fell from $49,781M to $40,294M (computed: total debt − finance lease liabilities)."] },
     { kind: "rates", rule: "X1", status: "ok", title: "Rates angle", sentences: [
       ...FRED,
-      `At FY26 (Jun-26) year-end, ${DEBT} was $106,888M and cash & cash equivalents were $20,935M; ${CASH_NOTE}`,
+      `At FY26 (Jun-26) year-end, ${DEBT} was $106,888M and cash & cash equivalents were $20,935M.`,
+      CASH_EXCL,
       ...RATES_DEF] },
   ],
   KO: [
@@ -184,10 +206,12 @@ const GOLDEN: Record<"AAPL" | "MSFT" | "KO", ReturnType<typeof outline>> = {
       "EBITDA (computed: operating income + D&A, unadjusted) was $14,812M in FY25 (Dec-25), a 30.9% EBITDA margin.",
       "Net income was $13,107M in FY25 (Dec-25), a 27.3% net margin."] },
     { kind: "risk", rule: "R3", status: "ok", title: "Risk to probe: slowing growth", sentences: [
-      "Revenue growth was lower than the year before in every year from FY22 (Dec-22) to FY25 (Dec-25): 17.1% in FY21 (Dec-21), 11.3% in FY22 (Dec-22), 6.4% in FY23 (Dec-23), 2.9% in FY24 (Dec-24) and 1.9% in FY25 (Dec-25)."] },
+      "Revenue growth was lower than the year before in every year from FY22 (Dec-22) to FY25 (Dec-25): 17.1% in FY21 (Dec-21), 11.3% in FY22 (Dec-22), 6.4% in FY23 (Dec-23), 2.9% in FY24 (Dec-24) and 1.9% in FY25 (Dec-25).",
+      ORGANIC] },
     { kind: "rates", rule: "X1", status: "ok", title: "Rates angle", sentences: [
       ...FRED,
-      `At FY25 (Dec-25) year-end, ${DEBT} was $45,492M and cash & cash equivalents were $10,270M; ${CASH_NOTE}`,
+      `At FY25 (Dec-25) year-end, ${DEBT} was $45,492M and cash & cash equivalents were $10,270M.`,
+      CASH_EXCL,
       ...RATES_DEF] },
   ],
 };
@@ -223,7 +247,8 @@ describe("brief goldens (real-filing fixtures)", () => {
     expect(e!.cites[0]!.metric.status).toBe("computed");
     expect(da!.cites.map((c) => [c.metricId, c.metric.status])).toEqual([["da", "computed"]]);
     expect(da!.text).toContain("is itself computed (depreciation + amortization of intangibles)");
-    expect(da!.text).toContain("does not tie to the cash-flow line");
+    expect(da!.text).toContain("does not tag a standard us-gaap D&A total");
+    expect(da!.text).toContain("does not tie to the cash-flow line 'Depreciation, amortization, and other'");
     expect(p3.text).not.toMatch(/\breported\b/);
     // AAPL and KO report D&A, so no caveat.
     for (const t of ["AAPL", "KO"]) expect((buildBrief(await profile(t))).items[2]!.text).not.toContain("does not tie");
@@ -340,10 +365,10 @@ describe("brief never characterizes a not-reported or n.m. cell (B3)", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.items[1]!.status).toBe("insufficient");
-    expect(b.items[1]!.text).toBe("Not enough reported data for this item: needs Operating margin for FY26 (Sep-26), which is not reported.");
+    expect(b.items[1]!.text).toBe("Not enough usable data for this item: needs Operating margin for FY26 (Sep-26), which is not reported.");
     const q = clone(await profile("AAPL"));
     setRow(q, "revenue", "n.m.", 4);
-    expect(buildBrief(q).items[0]!.text).toBe("Not enough reported data for this item: needs Revenue for FY26 (Sep-26), which is n.m. (not meaningful).");
+    expect(buildBrief(q).items[0]!.text).toBe("Not enough usable data for this item: needs Revenue for FY26 (Sep-26), which is n.m. (not meaningful).");
   });
 
   it("an n.m. growth drops only the growth clause, with no direction word", async () => {
@@ -371,7 +396,7 @@ describe("brief never characterizes a not-reported or n.m. cell (B3)", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.items[2]).toMatchObject({ kind: "point", rule: "P3", status: "insufficient" });
-    expect(b.items[2]!.text).toBe("Not enough reported data for this item: EBITDA is not meaningful for financial institutions (n.m.).");
+    expect(b.items[2]!.text).toBe("Not enough usable data for this item: EBITDA is not meaningful for financial institutions (n.m.).");
     expect(b.items[0]!.status).toBe("ok");
     expect(b.items[4]!.status).toBe("ok");
   });
@@ -394,7 +419,7 @@ describe("brief edge cases", () => {
     const clause = "; FY23 (Sep-23) is a 53-week year, so growth rates that include it are not like-for-like";
     expect(b.items[0]!.sentences.map((s) => s.text)).toEqual([`Revenue was $383,285M in FY23 (Sep-23), down 2.8% from FY22 (Sep-22)${clause}.`]);
     expect(b.items[3]).toMatchObject({ rule: "R1", title: "Risk to probe: revenue decline" });
-    expect(b.items[3]!.text).toBe(`Revenue declined 2.8% in FY23 (Sep-23) from FY22 (Sep-22)${clause}.`);
+    expect(b.items[3]!.sentences.map((s) => s.text)).toEqual([`Revenue declined 2.8% in FY23 (Sep-23) from FY22 (Sep-22)${clause}.`, ORGANIC]);
     // Two years: no CAGR, and P2 compares only the two columns shown.
     expect(b.items[1]!.text).toBe("Operating margin (operating income / revenue) was 29.8% in FY23 (Sep-23) versus 30.3% in FY22 (Sep-22), a contraction of 0.5 pp (computed: ending margin − beginning margin).");
   });
@@ -428,7 +453,7 @@ describe("brief edge cases", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.items[1]!.text).toBe("Operating margin (operating income / revenue) was 41.8% in FY23 (Jun-23) versus 42.1% in FY22 (Jun-22), lower by 0.3 pp (computed: ending margin − beginning margin).");
-    expect(b.items[3]!.text).toBe("Revenue growth slowed from 18.0% in FY22 (Jun-22) to 6.9% in FY23 (Jun-23).");
+    expect(b.items[3]!.sentences.map((s) => s.text)).toEqual(["Revenue growth slowed from 18.0% in FY22 (Jun-22) to 6.9% in FY23 (Jun-23).", ORGANIC]);
   });
 
   it("no rule fires: an explicit no-trigger note listing the thresholds, not an invented risk", async () => {
@@ -438,7 +463,100 @@ describe("brief edge cases", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.items[3]).toMatchObject({ kind: "risk", rule: "R0", status: "no-trigger" });
-    expect(b.items[3]!.text).toBe("No risk rule fired for FY26 (Sep-26): revenue did not decline, operating margin did not contract by 0.5 pp or more, revenue growth did not slow by 0.5 pp or more, net income did not decline, total debt did not rise 25% or more over the years shown, and revenue growth was not 5.0 pp or more above its CAGR.");
+    expect(b.items[3]!.text).toBe("No risk rule fired for FY26 (Sep-26): revenue did not decline by 1.0% or more, operating margin did not contract by 0.5 pp or more, revenue growth did not slow by 0.5 pp or more, net income did not decline by 1.0% or more, total debt did not rise 25% or more over the years shown, and revenue growth was not 5.0 pp or more above its CAGR.");
+  });
+
+  it("materiality floor: R1 and R4 fire only on a displayed decline of 1.0% or more (finding 7)", async () => {
+    const ko = clone(await profile("KO"));
+    row(ko, "revenue_growth").cells[4]!.value = -0.0094; // shown (0.9%)
+    let b = buildBrief(ko);
+    checkBrief(ko, b);
+    expect(b.items[3]!.rule).not.toBe("R1");
+    row(ko, "revenue_growth").cells[4]!.value = -0.0096; // shown (1.0%)
+    b = buildBrief(ko);
+    checkBrief(ko, b);
+    expect(b.items[3]!.rule).toBe("R1");
+    expect(b.items[3]!.sentences.map((s) => s.text)).toEqual(["Revenue declined 1.0% in FY25 (Dec-25) from FY24 (Dec-24).", ORGANIC]);
+    // AAPL FY23 -> FY24 fires R4 on (3.4%); at (0.9%) it does not.
+    const aapl = keepYears(await profile("AAPL"), [1, 2]);
+    row(aapl, "net_income_growth").cells[1]!.value = -0.009;
+    const c = buildBrief(aapl);
+    checkBrief(aapl, c);
+    expect(c.items[3]!.rule).not.toBe("R4");
+  });
+
+  it("the organic-growth definition appears exactly when R1 or R3 fires (finding 8)", async () => {
+    for (const b of await allBriefs()) {
+      const risk = b.items[3]!;
+      expect(risk.sentences.some((s) => s.kind === "definition" && s.text === ORGANIC)).toBe(risk.rule === "R1" || risk.rule === "R3");
+      for (const i of b.items) if (i !== risk) expect(i.text).not.toContain(ORGANIC);
+    }
+  });
+
+  it("R5: the finance lease quote uses each total's own us-gaap:FinanceLeaseLiability source (finding 1)", async () => {
+    const p = await profile("MSFT");
+    const r5 = buildBrief(p).items[3]!;
+    const [, quote, ex] = r5.sentences;
+    const td = row(p, "total_debt").cells;
+    const flOf = (m: Metric) => m.sources.find((x) => x.kind === "sec" && x.tag === "FinanceLeaseLiability");
+    expect(quote!.quotes.map((q) => q.source)).toEqual([flOf(td[0]!), flOf(td[4]!)]);
+    expect(quote!.quotes[0]!.source).toBe(flOf(td[0]!));
+    expect(ex!.derived.map((d) => [d.id, d.kind, d.display, d.value])).toEqual([
+      ["total_debt_ex_finance_leases", "less_component", "$49,781M", 49_781_000_000],
+      ["total_debt_ex_finance_leases", "less_component", "$40,294M", 40_294_000_000],
+    ]);
+    // The ex-lease figures equal the borrowings sources of the same cells (MSFT: LongTermDebt only).
+    const ltd = (m: Metric) => (m.sources.find((x) => x.kind === "sec" && x.tag === "LongTermDebt") as SecSource).value;
+    expect(ex!.derived.map((d) => d.value)).toEqual([ltd(td[0]!), ltd(td[4]!)]);
+  });
+
+  it("R5: only one endpoint carries the finance lease source, so only that amount is quoted", async () => {
+    const p = clone(await profile("MSFT"));
+    const first = row(p, "total_debt").cells[0]!;
+    first.sources = first.sources.filter((x) => !(x.kind === "sec" && x.tag === "FinanceLeaseLiability"));
+    const b = buildBrief(p);
+    checkBrief(p, b);
+    expect(b.items[3]!.title).toBe("Risk to probe: rising debt (incl. finance leases)");
+    expect(b.items[3]!.sentences.slice(1).map((s) => s.text)).toEqual([
+      "The FY26 (Jun-26) total includes finance lease liabilities, which the company presents outside its debt lines: $66,594M at FY26 (Jun-26) year-end (us-gaap:FinanceLeaseLiability, in that total's sources).",
+    ]);
+  });
+
+  it("R5: no single finance lease source quotes no amount; no finance lease note adds nothing", async () => {
+    const p = clone(await profile("MSFT"));
+    for (const c of row(p, "total_debt").cells) c.sources = c.sources.filter((x) => !(x.kind === "sec" && x.tag === "FinanceLeaseLiability"));
+    let b = buildBrief(p);
+    checkBrief(p, b);
+    expect(b.items[3]!.title).toBe("Risk to probe: rising debt");
+    expect(b.items[3]!.sentences.slice(1).map((s) => s.text)).toEqual([
+      "The FY26 (Jun-26) figure includes finance lease liabilities that the company presents outside its debt lines (see its source note).",
+    ]);
+    for (const c of row(p, "total_debt").cells) c.notes = (c.notes ?? []).filter((n) => !n.startsWith("Includes finance lease"));
+    b = buildBrief(p);
+    checkBrief(p, b);
+    expect(b.items[3]!.sentences).toHaveLength(1);
+  });
+
+  it("debt vs cash: without an 'Excludes' cash note the single-sentence wording is kept (finding 2)", async () => {
+    const p = clone(await profile("KO"));
+    row(p, "cash").cells[4]!.notes = ["No short-term investments or current marketable securities tagged at this date; any shown on the balance sheet are excluded."];
+    const b = buildBrief(p);
+    checkBrief(p, b);
+    const texts = b.items[4]!.sentences.map((s) => s.text);
+    expect(texts).toContain(`At FY25 (Dec-25) year-end, ${DEBT} was $45,492M and cash & cash equivalents were $10,270M; ${CASH_NOTE}`);
+    expect(texts).not.toContain(CASH_EXCL);
+    // With the note, the caveat is its own sentence citing only the cash cell.
+    const q = await profile("KO");
+    const caveat = buildBrief(q).items[4]!.sentences.find((s) => s.text === CASH_EXCL)!;
+    expect(caveat.cites.map((c) => [c.metricId, c.fiscalYear])).toEqual([["cash", "FY25 (Dec-25)"]]);
+  });
+
+  it("computed D&A without a known cash-flow line name uses the generic wording (finding 6)", async () => {
+    const p = clone(await profile("MSFT"));
+    row(p, "da").cells[4]!.notes = ["Computed: us-gaap Depreciation + AmortizationOfIntangibleAssets (values may be rounded). The company does not tag a us-gaap D&A total."];
+    const b = buildBrief(p);
+    checkBrief(p, b);
+    expect(b.items[2]!.sentences[1]!.text).toBe("D&A for FY26 (Jun-26) is itself computed (depreciation + amortization of intangibles) because the company does not tag a standard us-gaap D&A total; it does not tie to the cash-flow statement's D&A line, and EBITDA inherits the difference.");
   });
 
   it("growth that rounds to 0.0% is 'unchanged', never 'up 0.0%' or a decline", async () => {
@@ -477,7 +595,8 @@ describe("brief edge cases", () => {
     expect(b.items[4]!.sentences.map((s) => s.text)).toEqual([
       "The 10-Year Treasury yield (FRED DGS10) is unavailable on this page.",
       FRED[1],
-      `At FY26 (Jun-26) year-end, ${DEBT} was $106,888M and cash & cash equivalents were $20,935M; ${CASH_NOTE}`,
+      `At FY26 (Jun-26) year-end, ${DEBT} was $106,888M and cash & cash equivalents were $20,935M.`,
+      CASH_EXCL,
       RATES_DEF[1],
     ]);
   });
@@ -490,7 +609,8 @@ describe("brief edge cases", () => {
     expect(b.items[4]!.sentences.map((s) => s.text)).toEqual([
       FRED[0],
       "The Fed funds rate (effective, monthly avg.) (FRED FEDFUNDS) is unavailable on this page.",
-      `At FY25 (Dec-25) year-end, ${DEBT} was $45,492M and cash & cash equivalents were $10,270M; ${CASH_NOTE}`,
+      `At FY25 (Dec-25) year-end, ${DEBT} was $45,492M and cash & cash equivalents were $10,270M.`,
+      CASH_EXCL,
       RATES_DEF[0],
     ]);
   });
@@ -502,7 +622,7 @@ describe("brief edge cases", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.items[4]).toMatchObject({ kind: "rates", status: "insufficient" });
-    expect(b.items[4]!.text).toBe("Not enough reported data for this item: needs the 10-Year Treasury yield (FRED DGS10) and the Fed funds rate (effective, monthly avg.) (FRED FEDFUNDS), which are unavailable on this page.");
+    expect(b.items[4]!.text).toBe("Not enough usable data for this item: needs the 10-Year Treasury yield (FRED DGS10) and the Fed funds rate (effective, monthly avg.) (FRED FEDFUNDS), which are unavailable on this page.");
     expect(b.allInsufficient).toBe(false);
   });
 
@@ -533,6 +653,6 @@ describe("brief edge cases", () => {
     const b = buildBrief(p);
     checkBrief(p, b);
     expect(b.allInsufficient).toBe(true);
-    expect(BRIEF_EMPTY).toBe("Not enough reported data for an Interview Brief on this company.");
+    expect(BRIEF_EMPTY).toBe("Not enough usable data for an Interview Brief on this company.");
   });
 });

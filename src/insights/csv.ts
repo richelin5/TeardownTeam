@@ -6,7 +6,7 @@
  * Values are copied from the API Metrics, never recomputed; only display rounding (the same as the page).
  */
 import type { Metric, Profile, Source } from "../contracts/profile";
-import { buildBrief } from "./brief";
+import { BRIEF_EMPTY, buildBrief } from "./brief";
 import { formatValue, safeUrl, statusText } from "../ui/format";
 import { isFormulaLike, type Cell, type Sheet } from "./xlsx";
 
@@ -103,7 +103,7 @@ export function buildExport(p: Profile): Sheet[] {
   F.push([]);
   const brief = buildBrief(p);
   F.push([head("Interview Brief (rules-based; each sentence lists its basis)"), head("Item"), head("Based on (footnote ids)")]);
-  if (brief.allInsufficient) F.push([wrap("Not enough reported data for an Interview Brief on this company.")]);
+  if (brief.allInsufficient) F.push([wrap(BRIEF_EMPTY)]);
   else
     for (const item of brief.items)
       item.sentences.forEach((sn, k) => {

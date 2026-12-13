@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Profile } from "../../src/contracts/profile";
-import { buildBrief } from "../../src/insights/brief";
+import { buildBrief, NOT_ENOUGH } from "../../src/insights/brief";
 import { buildComparison, parseCompareList } from "../../src/insights/compare";
 import { normalizeTickerUi } from "../../src/ui/ticker";
 import { formatLong, formatValue } from "../../src/ui/format";
@@ -42,7 +42,7 @@ describe("interview brief", () => {
     expect(b.allInsufficient).toBe(true);
     expect(b.items).toHaveLength(5);
     for (const item of b.items) {
-      expect(item.text).toMatch(/^Not enough reported data for this item: /);
+      expect(item.text.startsWith(`${NOT_ENOUGH}: `)).toBe(true);
       expect(item.sentences.flatMap((s) => s.cites)).toEqual([]);
     }
   });
