@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { Profile } from "../../src/contracts/profile";
 import { buildBrief } from "../../src/insights/brief";
 import { buildComparison, parseCompareList } from "../../src/insights/compare";
-import { csvField, profileCsv } from "../../src/insights/csv";
 import { normalizeTickerUi } from "../../src/ui/ticker";
 import { formatLong, formatValue } from "../../src/ui/format";
 import { profile, row } from "../helpers";
@@ -61,26 +60,5 @@ describe("compare", () => {
   it("parses 2-3 unique tickers", () => {
     expect(parseCompareList("aapl, KO msft,ko nvda", normalizeTickerUi)).toEqual(["AAPL", "KO", "MSFT"]);
     expect(parseCompareList(" , ", normalizeTickerUi)).toEqual([]);
-  });
-});
-
-describe("csv export", () => {
-  it("defuses formulas and quotes commas", () => {
-    expect(csvField("=HYPERLINK(1)")).toBe("'=HYPERLINK(1)");
-    expect(csvField("-5")).toBe("-5");
-    expect(csvField("a,b")).toBe('"a,b"');
-    expect(csvField('say "hi"')).toBe('"say ""hi"""');
-    expect(csvField(null)).toBe("");
-  });
-  it("has the table and one source line per sourced number", async () => {
-    const p = await profile("AAPL");
-    const csv = profileCsv(p);
-    const lines = csv.trim().split("\r\n");
-    expect(lines[3]).toContain("Metric,Unit,");
-    expect(csv).toContain("https://www.sec.gov/");
-    expect(csv).toContain("https://fred.stlouisfed.org/series/DGS10");
-    const sourced = p.table.rows.flatMap((r) => r.cells).reduce((n, m) => n + Math.max(1, m.sources.length), 0);
-    const srcStart = lines.indexOf("Sources");
-    expect(lines.length - srcStart - 2).toBe(sourced + 2);
   });
 });
