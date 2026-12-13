@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Metric, Profile, Row } from "../../src/contracts/profile";
 import { isFinancialSic } from "../../src/data/resolver";
 import { BRIEF_EMPTY, NOT_ENOUGH, THRESHOLDS, buildBrief, isFinancialSicBrief, type Brief, type BriefSentence } from "../../src/insights/brief";
-import { formatLong, formatValue, safeUrl } from "../../src/ui/format";
+import { formatLong, formatSourceValue, formatValue, safeUrl } from "../../src/ui/format";
 import { profile, row } from "../helpers";
 
 const clone = (p: Profile) => structuredClone(p) as Profile;
@@ -42,7 +42,7 @@ function setMacro(m: Metric) {
 const NUM = /(?<![A-Za-z0-9.,-])\$?\d[\d,]*(?:\.\d+)?(?:%|M| pp)?/g;
 const NEGATIVE_WORDS = /\b(declined|down|fell|lower|contraction)\b/;
 const CHARACTERIZE = /\b(grew|fell|rose|slipped|squeezed|up|down|flat|declined|expansion|contraction)\b/;
-const THRESHOLD_TEXT = [`${THRESHOLDS.marginChangePp.toFixed(1)} pp`, `${THRESHOLDS.growthSlowdownPp.toFixed(1)} pp`, `${THRESHOLDS.debtRisePct}%`, `${THRESHOLDS.aboveTrendPp.toFixed(1)} pp`];
+const THRESHOLD_TEXT = [`${THRESHOLDS.revenueDeclinePct.toFixed(1)}%`, `${THRESHOLDS.netIncomeDeclinePct.toFixed(1)}%`, `${THRESHOLDS.marginChangePp.toFixed(1)} pp`, `${THRESHOLDS.growthSlowdownPp.toFixed(1)} pp`, `${THRESHOLDS.debtRisePct}%`, `${THRESHOLDS.aboveTrendPp.toFixed(1)} pp`];
 
 /** Numbers in a sentence after removing fiscal labels, FRED dates, tenors and the stated formulas. */
 function numbersIn(s: BriefSentence, p: Profile): string[] {
@@ -59,6 +59,7 @@ function numbersIn(s: BriefSentence, p: Profile): string[] {
 const unparen = (s: string) => s.replace(/^\((.*)\)$/, "$1");
 
 function recompute(d: BriefSentence["derived"][number]): number {
+  if (d.kind === "less_component") return d.inputs[0]!.metric.value! - d.components![0]!.source.value;
   const [a, b] = d.inputs.map((x) => x.metric.value!) as [number, number];
   if (d.kind === "cagr") return (b / a) ** (1 / d.periods!) - 1;
   if (d.kind === "pp_change") return b - a;
@@ -94,17 +95,31 @@ function checkBrief(p: Profile, b: Brief) {
         expect(c.metric.sources.length).toBeGreaterThan(0);
         for (const src of c.metric.sources) expect(safeUrl(src.url)).not.toBeNull();
       }
+      // Quoted inputs (finding 1): the cell's own SecSource object, cell cited, tag named, value shown as in the tooltip.
+      for (const q of s.quotes) {
+        expect(s.cites).toContain(q.citation);
+        expect(q.citation.metric.sources).toContain(q.source);
+        expect(s.text).toContain(`${q.source.taxonomy}:${q.source.tag}`);
+        expect(q.display).toBe(formatSourceValue("USD", q.source.value));
+        expect(s.text).toContain(q.display);
+      }
       // Derived figures: inputs are cited, the formula is in the text, the value and display recompute.
       for (const d of s.derived) {
         for (const x of d.inputs) expect(s.cites).toContain(x);
-        expect(s.text).toContain(`${d.display} (computed: ${d.formula})`);
+        for (const q of d.components ?? []) expect(s.quotes).toContain(q);
+        expect(s.text).toContain(d.display);
+        expect(s.text).toContain(`(computed: ${d.formula})`);
+        if (d.kind !== "less_component") expect(s.text).toContain(`${d.display} (computed: ${d.formula})`);
         expect(d.value).toBeCloseTo(recompute(d), 12);
-        const disp = d.kind === "pp_change" ? `${Math.abs(d.value * 100).toFixed(1)} pp` : formatValue({ ...d.inputs[0].metric, unit: "ratio", value: d.value });
+        const disp = d.kind === "pp_change" ? `${Math.abs(d.value * 100).toFixed(1)} pp`
+          : d.kind === "less_component" ? formatSourceValue("USD", d.value)
+          : formatValue({ ...d.inputs[0]!.metric, unit: "ratio", value: d.value });
         expect(d.display).toBe(disp);
       }
-      // B8: every number is the display string of a cited cell or a derived figure.
+      // B8: every number is the display string of a cited cell, a quoted input of a cited cell, or a derived figure.
       const allowed = new Set<string>();
       for (const c of s.cites) for (const f of [formatValue(c.metric), formatLong(c.metric)]) allowed.add(unparen(f));
+      for (const q of s.quotes) allowed.add(q.display);
       for (const d of s.derived) allowed.add(unparen(d.display));
       if (s.kind === "rule-note") THRESHOLD_TEXT.forEach((x) => allowed.add(x));
       for (const n of numbersIn(s, p)) expect(allowed, `"${n}" in: ${s.text}`).toContain(n);

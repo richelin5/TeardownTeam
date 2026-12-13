@@ -11,8 +11,8 @@
  * - "rule-note" sentences say which data is missing or which rule thresholds were checked.
  * A cell that is "not reported" or "n.m." is never cited and never characterized (PRD B3).
  */
-import type { FiscalYear, Metric, Profile, Row } from "../contracts/profile";
-import { formatLong, formatValue, monthYear } from "../ui/format";
+import type { FiscalYear, Metric, Profile, Row, SecSource } from "../contracts/profile";
+import { formatLong, formatSourceValue, formatValue, monthYear } from "../ui/format";
 
 export type Citation = {
   /** Row id ("revenue", ...) or macro id ("dgs10", "fedfunds"). */
@@ -27,21 +27,35 @@ export type Citation = {
   metric: Metric;
 };
 
-/** A figure that is not on the page, computed from two cited cells with the formula stated in the sentence. */
+/**
+ * One input fact of a cited computed cell, quoted with its tag (finance-reviewer round 1, finding 1; orchestrator
+ * ruling: allowed under B8 because the cell's tooltip lists it). `source` is the cell's own SecSource object.
+ */
+export type SourceQuote = {
+  citation: Citation;
+  source: SecSource;
+  /** Exactly as in the text, formatSourceValue("USD", value), e.g. "$66,594M". */
+  display: string;
+};
+
+/** A figure that is not on the page, computed from cited cells (or their quoted inputs) with the formula stated in the sentence. */
 export type DerivedFigure = {
-  id: "revenue_cagr" | "operating_margin_change" | "total_debt_change";
-  kind: "cagr" | "pp_change" | "pct_change";
+  id: "revenue_cagr" | "operating_margin_change" | "total_debt_change" | "total_debt_ex_finance_leases";
+  /** less_component: inputs[0] cell value minus components[0] source value (full units). */
+  kind: "cagr" | "pp_change" | "pct_change" | "less_component";
   label: string;
-  /** Full precision: a fraction for cagr/pct_change, a fraction-point difference for pp_change. */
+  /** Full precision: a fraction for cagr/pct_change, a fraction-point difference for pp_change, USD for less_component. */
   value: number;
-  /** Exactly as it appears in the text, e.g. "5.0%", "2.7 pp". */
+  /** Exactly as it appears in the text, e.g. "5.0%", "2.7 pp", "$40,294M". */
   display: string;
   /** Exactly as it appears in the text after "computed: ". */
   formula: string;
   /** CAGR compounding periods (fiscal years between the two inputs). */
   periods?: number;
-  /** [beginning, ending]. */
-  inputs: [Citation, Citation];
+  /** [beginning, ending] for cagr/pp_change/pct_change; [cell] for less_component. */
+  inputs: Citation[];
+  /** less_component only: the quoted input subtracted from the cell. */
+  components?: SourceQuote[];
 };
 
 export type BriefSentence = {
@@ -49,6 +63,8 @@ export type BriefSentence = {
   text: string;
   cites: Citation[];
   derived: DerivedFigure[];
+  /** Input facts of cited cells quoted in the text (each with its tag named). */
+  quotes: SourceQuote[];
 };
 
 export type BriefItem = {
@@ -72,11 +88,15 @@ export type Brief = {
   allInsufficient: boolean;
 };
 
-export const NOT_ENOUGH = "Not enough reported data for this item";
-export const BRIEF_EMPTY = "Not enough reported data for an Interview Brief on this company.";
+export const NOT_ENOUGH = "Not enough usable data for this item";
+export const BRIEF_EMPTY = "Not enough usable data for an Interview Brief on this company.";
 
 /** Rule thresholds, in display units (pp = percentage points). Documented in brief-rules-v2.md. */
 export const THRESHOLDS = {
+  /** R1 materiality floor: displayed revenue decline (percent). */
+  revenueDeclinePct: 1.0,
+  /** R4 materiality floor: displayed net income decline (percent). */
+  netIncomeDeclinePct: 1.0,
   /** P2 "expansion"/"contraction" wording and R2 trigger. */
   marginChangePp: 0.5,
   /** R3 trigger: latest revenue growth at least this much below the prior year's. */
@@ -121,8 +141,10 @@ type Ctx = {
   rows: Map<Row["id"], Row>;
 };
 
-const sentence = (text: string, cites: Citation[], derived: DerivedFigure[] = [], kind: BriefSentence["kind"] = "fact"): BriefSentence =>
-  ({ kind, text, cites, derived });
+const sentence = (text: string, cites: Citation[], derived: DerivedFigure[] = [], kind: BriefSentence["kind"] = "fact", quotes: SourceQuote[] = []): BriefSentence =>
+  ({ kind, text, cites, derived, quotes });
+
+const ORGANIC_DEF = "Reported revenue growth includes the effects of currency moves, acquisitions and divestitures; organic growth, which excludes them, is a non-GAAP figure that is not in XBRL.";
 
 function item(kind: BriefItem["kind"], rule: string, status: BriefItem["status"], title: string, sentences: BriefSentence[]): BriefItem {
   return { kind, rule, status, title, sentences, text: sentences.map((s) => s.text).join(" ") };
@@ -233,7 +255,7 @@ function p1Revenue(c: Ctx, cagr: DerivedFigure | null): BriefItem {
   }
   out.push(sentence(`${t}.`, cites1));
   if (cagr) {
-    const [b, e] = cagr.inputs;
+    const [b, e] = cagr.inputs as [Citation, Citation];
     const dir = e.metric.value! > b.metric.value! ? "rose" : e.metric.value! < b.metric.value! ? "fell" : "was unchanged";
     const endpoints53 = [0, c.L].filter((i) => c.years[i]!.weeks53).map((i) => c.years[i]!.label);
     out.push(sentence(
@@ -285,8 +307,10 @@ function p3Ebitda(c: Ctx): BriefItem {
   out.push(sentence(`${t}.`, cites));
   const da = cell(c, "da", c.L);
   if (da && da.status === "computed") {
+    // The resolver's note names the company's cash-flow line when it is known (MSFT); otherwise use a generic name.
+    const line = (da.notes ?? []).map((n) => /cash-flow line '([^']+)'/.exec(n)?.[1]).find((x) => x);
     out.push(sentence(
-      `D&A for ${lab} is itself computed (depreciation + amortization of intangibles) because the company does not tag a D&A total; it does not tie to the cash-flow line, and EBITDA inherits the difference.`,
+      `D&A for ${lab} is itself computed (depreciation + amortization of intangibles) because the company does not tag a standard us-gaap D&A total; it does not tie to ${line ? `the cash-flow line '${line}'` : "the cash-flow statement's D&A line"}, and EBITDA inherits the difference.`,
       [cite(c, "da", c.L, da)]));
   }
   const ni = cell(c, "net_income", c.L);
@@ -311,13 +335,16 @@ function debtName(...ms: Metric[]): string {
   return ms.some((m) => m.status === "computed") ? DEBT_COMPUTED : "Total debt (incl. finance leases)";
 }
 
-function declineRule(c: Ctx, rule: string, id: "revenue_growth" | "net_income_growth", what: string): RuleResult {
+function declineRule(c: Ctx, rule: string, id: "revenue_growth" | "net_income_growth", what: string, floorPct: number): RuleResult {
   const g = cell(c, id, c.L);
   if (!usable(g)) return { fired: null, needs: [missing(c, id, c.L)] };
-  if (g.value >= 0 || roundsToZero(g)) return { fired: null };
+  // Materiality floor on the displayed decline (finance-reviewer round 1, finding 7).
+  if (shown(g.value) > -floorPct) return { fired: null };
   const prior = c.L > 0 ? c.years[c.L - 1]!.label : "the prior fiscal year";
   const t = `${what} declined ${mag(g)} in ${c.years[c.L]!.label} from ${prior}${weeks53Clause(weeks53For(c, c.L))}.`;
-  return { fired: item("risk", rule, "ok", `Risk to probe: ${what.toLowerCase()} decline`, [sentence(t, [cite(c, id, c.L, g)])]) };
+  const out = [sentence(t, [cite(c, id, c.L, g)])];
+  if (id === "revenue_growth") out.push(sentence(ORGANIC_DEF, [], [], "definition"));
+  return { fired: item("risk", rule, "ok", `Risk to probe: ${what.toLowerCase()} decline`, out) };
 }
 
 function r2MarginContraction(c: Ctx): RuleResult {
@@ -353,7 +380,7 @@ function r3Slowdown(c: Ctx): RuleResult {
   const t = idx.length === 2
     ? `Revenue growth slowed from ${fmt(s)} to ${fmt(c.L)}${c53}.`
     : `Revenue growth was lower than the year before in every year from ${c.years[s + 1]!.label} to ${c.years[c.L]!.label}: ${idx.slice(0, -1).map(fmt).join(", ")} and ${fmt(c.L)}${c53}.`;
-  return { fired: item("risk", "R3", "ok", "Risk to probe: slowing growth", [sentence(t, cites)]) };
+  return { fired: item("risk", "R3", "ok", "Risk to probe: slowing growth", [sentence(t, cites), sentence(ORGANIC_DEF, [], [], "definition")]) };
 }
 
 function r5DebtRise(c: Ctx): RuleResult {
@@ -374,13 +401,52 @@ function r5DebtRise(c: Ctx): RuleResult {
     formula: "ending / beginning − 1",
     inputs: [cite(c, "total_debt", 0, a), cite(c, "total_debt", c.L, b)],
   };
+  const [ca, cb] = d.inputs as [Citation, Citation];
   const out = [sentence(
-    `${debtName(a, b)} rose from ${formatLong(a)} at ${c.years[0]!.label} year-end to ${formatLong(b)} at ${c.years[c.L]!.label} year-end, an increase of ${d.display} (computed: ${d.formula}).`,
+    `${debtName(a, b)} rose from ${formatLong(a)} at ${ca.fiscalYear} year-end to ${formatLong(b)} at ${cb.fiscalYear} year-end, an increase of ${d.display} (computed: ${d.formula}).`,
     d.inputs, [d])];
-  if ((b.notes ?? []).some((n) => n.startsWith("Includes finance lease liabilities reported outside the debt lines"))) {
-    out.push(sentence(`The ${c.years[c.L]!.label} figure includes finance lease liabilities that the company presents outside its debt lines (see its source note).`, [cite(c, "total_debt", c.L, b)]));
+  // Finance-reviewer round 1, finding 1: say how much of each total is finance leases, and what borrowings did.
+  const qa = financeLeaseQuote(ca);
+  const qb = financeLeaseQuote(cb);
+  const TAG = "us-gaap:FinanceLeaseLiability";
+  if (qa && qb) {
+    out.push(sentence(
+      `Both totals include finance lease liabilities, which the company presents outside its debt lines: ${qa.display} at ${ca.fiscalYear} year-end and ${qb.display} at ${cb.fiscalYear} year-end (${TAG}, in each total's sources).`,
+      [ca, cb], [], "fact", [qa, qb]));
+    const ex = (q: SourceQuote): DerivedFigure => {
+      const value = q.citation.metric.value! - q.source.value;
+      return {
+        id: "total_debt_ex_finance_leases", kind: "less_component", label: `Total debt excl. finance leases, ${q.citation.fiscalYear} (computed)`,
+        value, display: formatSourceValue("USD", value), formula: "total debt − finance lease liabilities", inputs: [q.citation], components: [q],
+      };
+    };
+    const xa = ex(qa);
+    const xb = ex(qb);
+    const t = xa.display === xb.display
+      ? `Excluding them, total debt was ${xa.display} at both year-ends (computed: ${xa.formula}).`
+      : `Excluding them, total debt ${xb.value < xa.value ? "fell" : "rose"} from ${xa.display} to ${xb.display} (computed: ${xa.formula}).`;
+    out.push(sentence(t, [ca, cb], [xa, xb], "fact", [qa, qb]));
+  } else if (qa || qb) {
+    const q = (qa ?? qb)!;
+    out.push(sentence(
+      `The ${q.citation.fiscalYear} total includes finance lease liabilities, which the company presents outside its debt lines: ${q.display} at ${q.citation.fiscalYear} year-end (${TAG}, in that total's sources).`,
+      [q.citation], [], "fact", [q]));
+  } else if ((b.notes ?? []).some((n) => n.startsWith(FL_ADDED))) {
+    out.push(sentence(`The ${cb.fiscalYear} figure includes finance lease liabilities that the company presents outside its debt lines (see its source note).`, [cb]));
   }
-  return { fired: item("risk", "R5", "ok", "Risk to probe: rising debt", out) };
+  return { fired: item("risk", "R5", "ok", qa || qb ? "Risk to probe: rising debt (incl. finance leases)" : "Risk to probe: rising debt", out) };
+}
+
+/** Mirrors resolver FL_ADDED_NOTE: finance leases added to total debt from outside the debt lines. */
+const FL_ADDED = "Includes finance lease liabilities reported outside the debt lines";
+
+/** The single us-gaap:FinanceLeaseLiability source the resolver added to a total-debt cell, if any. */
+function financeLeaseQuote(ct: Citation): SourceQuote | null {
+  const m = ct.metric;
+  if (!(m.notes ?? []).some((n) => n.startsWith(FL_ADDED))) return null;
+  const fl = m.sources.filter((x): x is SecSource => x.kind === "sec" && x.taxonomy === "us-gaap" && x.tag === "FinanceLeaseLiability");
+  if (fl.length !== 1 || !Number.isFinite(fl[0]!.value)) return null;
+  return { citation: ct, source: fl[0]!, display: formatSourceValue("USD", fl[0]!.value) };
 }
 
 function r6AboveTrend(c: Ctx, cagr: DerivedFigure | null): RuleResult {
@@ -393,14 +459,13 @@ function r6AboveTrend(c: Ctx, cagr: DerivedFigure | null): RuleResult {
   // Not like-for-like growth is not compared with the trend.
   if (weeks53For(c, c.L).length || c.years[0]!.weeks53) return { fired: null };
   if (shown(g.value - cagr.value) < THRESHOLDS.aboveTrendPp) return { fired: null };
-  const [b, e] = cagr.inputs;
+  const [b, e] = cagr.inputs as [Citation, Citation];
   const lab = c.years[c.L]!.label;
   return {
-    fired: item("risk", "R6", "ok", "Risk to probe: high comparison base", [
+    fired: item("risk", "R6", "ok", "Risk to probe: growth above its multi-year trend", [
       sentence(
         `Revenue growth of ${formatValue(g)} in ${lab} compares with a ${cagr.periods}-year revenue CAGR from ${b.fiscalYear} to ${e.fiscalYear} of ${cagr.display} (computed: ${cagr.formula}).`,
         [cite(c, "revenue_growth", c.L, g), b, e], [cagr]),
-      sentence(`Growth in the next fiscal year is measured against ${lab} revenue of ${formatLong(e.metric)}.`, [e]),
     ]),
   };
 }
@@ -409,10 +474,10 @@ function risk(c: Ctx, cagr: DerivedFigure | null): BriefItem {
   const title = "Risk to probe";
   if (c.L < 0) return insufficient("risk", "R", title, ["needs at least one fiscal year of reported data"]);
   const rules: (() => RuleResult)[] = [
-    () => declineRule(c, "R1", "revenue_growth", "Revenue"),
+    () => declineRule(c, "R1", "revenue_growth", "Revenue", THRESHOLDS.revenueDeclinePct),
     () => r2MarginContraction(c),
     () => r3Slowdown(c),
-    () => declineRule(c, "R4", "net_income_growth", "Net income"),
+    () => declineRule(c, "R4", "net_income_growth", "Net income", THRESHOLDS.netIncomeDeclinePct),
     () => r5DebtRise(c),
     () => r6AboveTrend(c, cagr),
   ];
@@ -425,7 +490,7 @@ function risk(c: Ctx, cagr: DerivedFigure | null): BriefItem {
   if (needs.length) return insufficient("risk", "R", title, needs);
   const T = THRESHOLDS;
   return item("risk", "R0", "no-trigger", title, [sentence(
-    `No risk rule fired for ${c.years[c.L]!.label}: revenue did not decline, operating margin did not contract by ${T.marginChangePp.toFixed(1)} pp or more, revenue growth did not slow by ${T.growthSlowdownPp.toFixed(1)} pp or more, net income did not decline, total debt did not rise ${T.debtRisePct}% or more over the years shown, and revenue growth was not ${T.aboveTrendPp.toFixed(1)} pp or more above its CAGR.`,
+    `No risk rule fired for ${c.years[c.L]!.label}: revenue did not decline by ${T.revenueDeclinePct.toFixed(1)}% or more, operating margin did not contract by ${T.marginChangePp.toFixed(1)} pp or more, revenue growth did not slow by ${T.growthSlowdownPp.toFixed(1)} pp or more, net income did not decline by ${T.netIncomeDeclinePct.toFixed(1)}% or more, total debt did not rise ${T.debtRisePct}% or more over the years shown, and revenue growth was not ${T.aboveTrendPp.toFixed(1)} pp or more above its CAGR.`,
     [], [], "rule-note")]);
 }
 
@@ -464,9 +529,17 @@ function rates(c: Ctx): BriefItem {
   if (usable(debt) && usable(cash)) {
     // No over-/under-leverage judgment: the page's cash line excludes short-term investments (brief-rules-v2, X1).
     const name = debtName(debt);
-    out.push(sentence(
-      `At ${c.years[c.L]!.label} year-end, ${name.charAt(0).toLowerCase()}${name.slice(1)} was ${formatLong(debt)} and cash & cash equivalents were ${formatLong(cash)}; the cash line excludes short-term investments and marketable securities, so the difference between the two is not net debt.`,
-      [cite(c, "total_debt", c.L, debt), cite(c, "cash", c.L, cash)]));
+    const levels = `At ${c.years[c.L]!.label} year-end, ${name.charAt(0).toLowerCase()}${name.slice(1)} was ${formatLong(debt)} and cash & cash equivalents were ${formatLong(cash)}`;
+    const cites = [cite(c, "total_debt", c.L, debt), cite(c, "cash", c.L, cash)];
+    if ((cash.notes ?? []).some((n) => n.startsWith("Excludes "))) {
+      // Finance-reviewer round 1, finding 2: levels, then the caveat citing the cash cell whose note quantifies the exclusion.
+      out.push(sentence(`${levels}.`, cites));
+      out.push(sentence(
+        "The cash line excludes the short-term investments and marketable securities reported on other balance-sheet lines (amount in the cash footnote), so total debt minus this cash figure is not net debt and overstates it.",
+        [cites[1]!]));
+    } else {
+      out.push(sentence(`${levels}; the cash line excludes short-term investments and marketable securities, so the difference between the two is not net debt.`, cites));
+    }
   } else {
     const needs = c.L < 0 ? ["no fiscal year on this page"] : [
       ...(usable(debt) ? [] : [missing(c, "total_debt", c.L).replace(/^needs /, "")]),
@@ -475,10 +548,10 @@ function rates(c: Ctx): BriefItem {
     out.push(sentence(`The balance-sheet comparison is omitted: ${needs.join("; ")}.`, [], [], "rule-note"));
   }
   if (ok10) {
-    out.push(sentence("In a DCF, the 10-year Treasury yield is the usual proxy for the risk-free rate, so a higher yield means a higher discount rate and a lower present value for the same cash flows, all else equal.", [], [], "definition"));
+    out.push(sentence("In a DCF, the 10-year Treasury yield is a common proxy for the risk-free rate in the discount rate (WACC); all else equal, a higher risk-free rate means a higher discount rate and a lower present value of the same cash flows.", [], [], "definition"));
   }
   if (okFF) {
-    out.push(sentence("Short-term rates such as fed funds are the reference for interest earned on cash and for the cost of floating-rate borrowing.", [], [], "definition"));
+    out.push(sentence("Fed funds is the overnight interbank rate at the center of Federal Reserve policy; yields on cash and money-market investments, and SOFR, the main benchmark for US floating-rate loans, generally move with it.", [], [], "definition"));
   }
   return item("rates", "X1", "ok", title, out);
 }
