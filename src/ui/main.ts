@@ -4,7 +4,7 @@ import { revenueChart, marginChart, NARROW, WIDE } from "./charts";
 import { clear, el } from "./dom";
 import { describeSource, fiscalYearEndText, formatLong, formatValue, macroDateText, safeUrl, statusText } from "./format";
 import { normalizeTickerUi } from "./ticker";
-import { buildBrief } from "../insights/brief";
+import { BRIEF_EMPTY, buildBrief } from "../insights/brief";
 import { buildComparison, parseCompareList } from "../insights/compare";
 import { profileCsv } from "../insights/csv";
 import "./styles.css";
@@ -284,24 +284,42 @@ function drawCharts() {
 }
 phone.addEventListener("change", drawCharts);
 
-/** Footnote link for a metric already rendered on the page (same object), or nothing. */
-function footnoteFor(m: Metric): HTMLElement | null {
+/**
+ * Footnote link for a cell already rendered on the page (same Metric object), or nothing. It is a real link
+ * (keyboard focusable, Enter follows it and opens the sources panel) and carries the cell's data-note, so
+ * hover and focus show the same source tooltip as the table cell.
+ */
+function footnoteFor(m: Metric, label: string): HTMLElement | null {
   const note = notes.find((n) => n.metric === m);
-  return note ? el("a", { class: "fn", href: `#src-${note.n}`, "aria-label": `source ${note.n}` }, String(note.n)) : null;
+  if (!note) return null;
+  return el("a", { class: "fn", href: `#src-${note.n}`, "data-note": `m${note.id}`, "aria-describedby": "tip", "aria-label": `source ${note.n}: ${label}` }, String(note.n));
 }
 
+/** Interview Brief (PRD F1): each sentence is followed by its own "Based on" list of cited cells (B2). */
 function briefSection(p: Profile): HTMLElement | null {
   const b = buildBrief(p);
-  if (!b) return null;
+  const head = el("h2", { id: "brief-h" }, "Interview Brief");
+  if (b.allInsufficient) {
+    return el("section", { class: "brief", "aria-labelledby": "brief-h" }, head, el("p", { class: "muted" }, BRIEF_EMPTY));
+  }
   const list = el("ol", { class: "brief-list" });
   for (const item of b.items) {
-    const basis = el("p", { class: "brief-basis muted" }, "Based on: ");
-    item.basis.forEach((x, i) => basis.append(i ? ", " : "", x.label, footnoteFor(x.metric) ?? ""));
-    list.append(el("li", { class: `brief-item brief-${item.kind}` }, el("strong", {}, item.title), el("p", {}, item.text), basis));
+    const body = el("div", { class: "brief-sentences" });
+    for (const s of item.sentences) {
+      const para = el("p", { class: `brief-s brief-s-${s.kind}${s.kind === "rule-note" ? " muted" : ""}` }, s.text);
+      if (s.cites.length || s.derived.length) {
+        const basis = el("span", { class: "brief-basis muted" }, " Based on: ");
+        s.cites.forEach((x, i) => basis.append(i ? ", " : "", x.label, footnoteFor(x.metric, x.label) ?? ""));
+        for (const d of s.derived) basis.append("; ", d.label);
+        para.append(basis);
+      }
+      body.append(para);
+    }
+    list.append(el("li", { class: `brief-item brief-${item.kind} brief-${item.status}` }, el("strong", {}, item.title), body));
   }
   return el("section", { class: "brief", "aria-labelledby": "brief-h" },
-    el("h2", { id: "brief-h" }, "Interview Brief"),
-    el("p", { class: "muted" }, `Three talking points, one risk and one rates angle for ${b.yearLabel}, written by fixed rules from the numbers on this page. No AI writes this, so it can't invent a number. A starting point for your own view, not investment advice.`),
+    head,
+    el("p", { class: "muted" }, `Three talking points, one risk and one rates angle for ${b.yearLabel}, written by fixed rules from the numbers on this page. Each sentence lists the cells it uses; figures marked computed state their formula. No AI writes this, so it can't invent a number. A starting point for your own view, not investment advice.`),
     list);
 }
 

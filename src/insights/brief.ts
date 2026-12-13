@@ -1,26 +1,94 @@
 /**
- * Interview Brief (v2): three talking points, one risk and one rates angle, written by fixed rules
- * from metrics the API already returned. No AI, no new numbers: every figure quoted here is an
- * existing Metric (with its own sources), and each item lists the metrics it rests on.
+ * Interview Brief (v2, PRD F1): three talking points, one risk and one rates angle, written by fixed rules
+ * from the Profile the API already returned. Pure and deterministic: no clock, no randomness, no network,
+ * no AI. Every rule and threshold is documented in docs/finance/brief-rules-v2.md.
+ *
+ * Contract per sentence (PRD B2, B8):
+ * - "fact" sentences cite the exact cells they use (metric id + fiscal year); every number in the text is
+ *   the page's display string of a cited cell (formatLong / formatValue, a negative ratio may be quoted as
+ *   its magnitude after a direction word) or of a DerivedFigure whose formula is stated in the sentence.
+ * - "definition" sentences state no fact about the company and quote no number.
+ * - "rule-note" sentences say which data is missing or which rule thresholds were checked.
+ * A cell that is "not reported" or "n.m." is never cited and never characterized (PRD B3).
  */
-import type { Metric, Profile, Row } from "../contracts/profile";
-import { formatLong, formatValue } from "../ui/format";
+import type { FiscalYear, Metric, Profile, Row } from "../contracts/profile";
+import { formatLong, formatValue, monthYear } from "../ui/format";
+
+export type Citation = {
+  /** Row id ("revenue", ...) or macro id ("dgs10", "fedfunds"). */
+  metricId: string;
+  /** Fiscal label of the cited column, e.g. "FY26 (Sep-26)"; null for FRED series. */
+  fiscalYear: string | null;
+  /** Column index in table.years; null for FRED series. */
+  yearIndex: number | null;
+  /** Shown in the "Based on" list, e.g. "Revenue, FY26 (Sep-26)". */
+  label: string;
+  /** The profile's own Metric object (same provenance as the table cell). */
+  metric: Metric;
+};
+
+/** A figure that is not on the page, computed from two cited cells with the formula stated in the sentence. */
+export type DerivedFigure = {
+  id: "revenue_cagr" | "operating_margin_change" | "total_debt_change";
+  kind: "cagr" | "pp_change" | "pct_change";
+  label: string;
+  /** Full precision: a fraction for cagr/pct_change, a fraction-point difference for pp_change. */
+  value: number;
+  /** Exactly as it appears in the text, e.g. "5.0%", "2.7 pp". */
+  display: string;
+  /** Exactly as it appears in the text after "computed: ". */
+  formula: string;
+  /** CAGR compounding periods (fiscal years between the two inputs). */
+  periods?: number;
+  /** [beginning, ending]. */
+  inputs: [Citation, Citation];
+};
+
+export type BriefSentence = {
+  kind: "fact" | "definition" | "rule-note";
+  text: string;
+  cites: Citation[];
+  derived: DerivedFigure[];
+};
 
 export type BriefItem = {
   kind: "point" | "risk" | "rates";
+  /** Rule id from docs/finance/brief-rules-v2.md, e.g. "P1", "R4", "R0", "X1". */
+  rule: string;
+  /** ok = rule produced facts; insufficient = data missing (PRD B4); no-trigger = no risk rule fired. */
+  status: "ok" | "insufficient" | "no-trigger";
   title: string;
+  sentences: BriefSentence[];
+  /** All sentences joined with a space (convenience for tests and plain-text export). */
   text: string;
-  /** The metrics this sentence quotes, so the UI can link each to its source footnote. */
-  basis: { label: string; metric: Metric }[];
 };
 
-export type Brief = { items: BriefItem[]; yearLabel: string };
+export type Brief = {
+  /** Fiscal label of the latest column, e.g. "FY26 (Sep-26)"; "" when the table has no years. */
+  yearLabel: string;
+  /** Always 5 items: point, point, point, risk, rates (PRD B1). */
+  items: BriefItem[];
+  /** Every slot is insufficient: the UI shows BRIEF_EMPTY once instead of five notices (PRD B4). */
+  allInsufficient: boolean;
+};
 
-const usable = (m: Metric | undefined): m is Metric & { value: number } =>
-  !!m && m.value !== null && (m.status === "reported" || m.status === "computed");
+export const NOT_ENOUGH = "Not enough reported data for this item";
+export const BRIEF_EMPTY = "Not enough reported data for an Interview Brief on this company.";
 
-const short = (label: string) => label.split(" ")[0] ?? label;
+/** Rule thresholds, in display units (pp = percentage points). Documented in brief-rules-v2.md. */
+export const THRESHOLDS = {
+  /** P2 "expansion"/"contraction" wording and R2 trigger. */
+  marginChangePp: 0.5,
+  /** R3 trigger: latest revenue growth at least this much below the prior year's. */
+  growthSlowdownPp: 0.5,
+  /** R5 trigger: total debt up at least this much from the first to the latest year shown. */
+  debtRisePct: 25,
+  /** R6 trigger: latest revenue growth at least this much above the window CAGR. */
+  aboveTrendPp: 5.0,
+} as const;
 
+/** Mirrors src/data/resolver.ts isFinancialSic (banks 6020-6029, insurers 63xx); a unit test keeps them equal. */
+export const isFinancialSicBrief = (sic: string) => /^(602\d|63\d\d)$/.test(sic);
 
 /** "COCA COLA CO" -> "Coca Cola Co"; mixed-case names ("Apple Inc.") are kept. */
 export function displayName(n: string): string {
@@ -28,139 +96,412 @@ export function displayName(n: string): string {
   return n.toLowerCase().replace(/\b([a-z])/g, (c) => c.toUpperCase());
 }
 
-export function buildBrief(p: Profile): Brief | null {
-  const years = p.table.years;
-  const L = years.length - 1;
-  if (L < 0) return null;
-  const rows = new Map<Row["id"], Row>(p.table.rows.map((r) => [r.id, r]));
-  const at = (id: Row["id"], i: number) => rows.get(id)?.cells[i];
-  const yl = (i: number) => short(years[i]!.label);
-  const name = displayName(p.company.name);
-  const items: BriefItem[] = [];
+type Usable = Metric & { value: number };
+const usable = (m: Metric | undefined): m is Usable =>
+  !!m && m.value !== null && Number.isFinite(m.value) && (m.status === "reported" || m.status === "computed");
 
-  // 1. Scale and growth.
-  const rev = at("revenue", L);
-  const revG = at("revenue_growth", L);
-  const rev0 = L > 0 ? at("revenue", 0) : undefined;
-  if (usable(rev)) {
-    const basis = [{ label: `Revenue ${yl(L)}`, metric: rev }];
-    let text = `${name} brought in ${formatLong(rev)} of revenue in ${yl(L)}`;
-    if (usable(revG)) {
-      text += `, ${revG.value >= 0 ? "up" : "down"} ${formatValue({ ...revG, value: Math.abs(revG.value) })} from the year before`;
-      basis.push({ label: `Revenue growth ${yl(L)}`, metric: revG });
-    }
-    if (usable(rev0)) {
-      text += `. Five years of filings show it ${rev.value >= rev0.value ? "growing from" : "shrinking from"} ${formatLong(rev0)} in ${yl(0)}`;
-      basis.push({ label: `Revenue ${yl(0)}`, metric: rev0 });
-    }
-    items.push({ kind: "point", title: "Scale and growth", text: `${text}.`, basis });
-  }
+/** Same display rules as the page (formatValue), for a figure that is not a page cell. */
+const ratioText = (v: number) => formatValue({ id: "x", label: "x", value: v, unit: "ratio", status: "computed", sources: [] });
+const ppText = (v: number) => `${Math.abs(v * 100).toFixed(1)} pp`;
+/** A ratio cell's magnitude in page format ("2.8%" for a cell shown as "(2.8%)"); used after a direction word. */
+const mag = (m: Usable) => ratioText(Math.abs(m.value));
+const roundsToZero = (m: Usable) => mag(m) === "0.0%";
+/**
+ * A fraction as the reader sees it, in percent or pp rounded to 1 decimal (sign kept). Thresholds compare
+ * this value, so the wording never contradicts the number shown (e.g. "0.5 pp lower" is always a contraction).
+ */
+const shown = (v: number) => Math.sign(v) * Number((Math.abs(v) * 100).toFixed(1));
 
-  // 2. Profitability trend.
-  const om = at("operating_margin", L);
-  const om0 = L > 0 ? at("operating_margin", 0) : undefined;
-  if (usable(om)) {
-    const basis = [{ label: `Operating margin ${yl(L)}`, metric: om }];
-    let text = `It kept ${formatValue(om)} of each revenue dollar as operating income in ${yl(L)}`;
-    if (usable(om0)) {
-      const dir = om.value > om0.value ? "up from" : om.value < om0.value ? "down from" : "the same as";
-      text += `, ${dir} ${formatValue(om0)} in ${yl(0)}`;
-      basis.push({ label: `Operating margin ${yl(0)}`, metric: om0 });
-    }
-    text += om0 && usable(om0) && om.value < om0.value
-      ? ". Ask what is squeezing margins: costs, pricing or mix."
-      : ". That points to pricing power or cost discipline worth explaining.";
-    items.push({ kind: "point", title: "Profitability", text, basis });
-  }
+const DEBT_COMPUTED = "Total debt (incl. finance leases; computed: sum of the tagged debt and finance lease lines)";
 
-  // 3. Cash earnings (EBITDA) and bottom line.
-  const em = at("ebitda_margin", L);
-  const ebitda = at("ebitda", L);
-  const ni = at("net_income", L);
-  if (usable(ebitda) && usable(em)) {
-    const basis = [
-      { label: `EBITDA ${yl(L)}`, metric: ebitda },
-      { label: `EBITDA margin ${yl(L)}`, metric: em },
-    ];
-    let text = `EBITDA, computed as operating income plus D&A, was ${formatLong(ebitda)} in ${yl(L)}, a ${formatValue(em)} margin. Bankers use it as a rough proxy for cash earnings and as the base for EV/EBITDA multiples`;
-    if (usable(ni)) {
-      text += `; net income was ${formatLong(ni)}`;
-      basis.push({ label: `Net income ${yl(L)}`, metric: ni });
-    }
-    items.push({ kind: "point", title: "Cash earnings", text: `${text}.`, basis });
-  }
+type Ctx = {
+  p: Profile;
+  years: FiscalYear[];
+  L: number;
+  rows: Map<Row["id"], Row>;
+};
 
-  // Risk: the first rule that fires.
-  const revGPrev = L > 0 ? at("revenue_growth", L - 1) : undefined;
-  const omPrev = L > 0 ? at("operating_margin", L - 1) : undefined;
-  const debt = at("total_debt", L);
-  const cash = at("cash", L);
-  if (usable(revG) && revG.value < 0) {
-    items.push({
-      kind: "risk",
-      title: "Risk: shrinking sales",
-      text: `Revenue fell ${formatValue({ ...revG, value: Math.abs(revG.value) })} in ${yl(L)}. Be ready to say whether that is cyclical or a lasting loss of demand.`,
-      basis: [{ label: `Revenue growth ${yl(L)}`, metric: revG }],
-    });
-  } else if (usable(om) && usable(omPrev) && om.value < omPrev.value) {
-    items.push({
-      kind: "risk",
-      title: "Risk: margin pressure",
-      text: `Operating margin slipped from ${formatValue(omPrev)} in ${yl(L - 1)} to ${formatValue(om)} in ${yl(L)}. If that continues, earnings grow slower than sales.`,
-      basis: [
-        { label: `Operating margin ${yl(L - 1)}`, metric: omPrev },
-        { label: `Operating margin ${yl(L)}`, metric: om },
-      ],
-    });
-  } else if (usable(revG) && usable(revGPrev) && revG.value < revGPrev.value) {
-    items.push({
-      kind: "risk",
-      title: "Risk: slowing growth",
-      text: `Revenue growth slowed from ${formatValue(revGPrev)} in ${yl(L - 1)} to ${formatValue(revG)} in ${yl(L)}. A slowing grower can lose the premium valuation it trades on.`,
-      basis: [
-        { label: `Revenue growth ${yl(L - 1)}`, metric: revGPrev },
-        { label: `Revenue growth ${yl(L)}`, metric: revG },
-      ],
-    });
-  } else if (usable(debt) && usable(cash) && debt.value > cash.value) {
-    items.push({
-      kind: "risk",
-      title: "Risk: leverage",
-      text: `It reports ${formatLong(debt)} of debt against ${formatLong(cash)} of cash and cash equivalents. That cash line excludes marketable securities, so check the balance sheet before calling it over-leveraged; the debt still has to be refinanced at future rates.`,
-      basis: [
-        { label: `Total debt ${yl(L)}`, metric: debt },
-        { label: `Cash & equivalents ${yl(L)}`, metric: cash },
-      ],
-    });
-  } else if (usable(revG)) {
-    items.push({
-      kind: "risk",
-      title: "Risk: keeping it up",
-      text: `Growth was ${formatValue(revG)} in ${yl(L)} with no slowdown yet. The question an interviewer will push on is what keeps it going.`,
-      basis: [{ label: `Revenue growth ${yl(L)}`, metric: revG }],
-    });
-  }
+const sentence = (text: string, cites: Citation[], derived: DerivedFigure[] = [], kind: BriefSentence["kind"] = "fact"): BriefSentence =>
+  ({ kind, text, cites, derived });
 
-  // Rates angle: FRED plus the balance sheet.
-  const t10 = p.macro.dgs10;
-  const ff = p.macro.fedfunds;
-  if (usable(t10)) {
-    const basis = [{ label: "10-year Treasury", metric: t10 }];
-    let text = `The 10-year Treasury yield is ${formatValue(t10)}`;
-    if (usable(ff)) {
-      text += ` and the fed funds rate is ${formatValue(ff)}`;
-      basis.push({ label: "Fed funds", metric: ff });
-    }
-    text += ". A higher 10-year raises the discount rate in a DCF, which lowers what future cash flows are worth today";
-    if (usable(debt) && usable(cash)) {
-      basis.push({ label: `Total debt ${yl(L)}`, metric: debt }, { label: `Cash & equivalents ${yl(L)}`, metric: cash });
-      text += debt.value > cash.value
-        ? `. With ${formatLong(debt)} of debt and ${formatLong(cash)} of cash and equivalents, higher rates also raise what it pays when that debt is refinanced`
-        : `. With ${formatLong(cash)} of cash against ${formatLong(debt)} of debt, higher rates mostly help: it earns more on its cash`;
-    }
-    items.push({ kind: "rates", title: "Why now: rates", text: `${text}.`, basis });
-  }
-
-  return items.length ? { items, yearLabel: years[L]!.label } : null;
+function item(kind: BriefItem["kind"], rule: string, status: BriefItem["status"], title: string, sentences: BriefSentence[]): BriefItem {
+  return { kind, rule, status, title, sentences, text: sentences.map((s) => s.text).join(" ") };
 }
 
+function insufficient(kind: BriefItem["kind"], rule: string, title: string, needs: string[]): BriefItem {
+  const uniq = [...new Set(needs)];
+  return item(kind, rule, "insufficient", title, [sentence(`${NOT_ENOUGH}: ${uniq.join("; ")}.`, [], [], "rule-note")]);
+}
+
+function cell(c: Ctx, id: Row["id"], i: number): Metric | undefined {
+  return i >= 0 && i <= c.L ? c.rows.get(id)?.cells[i] : undefined;
+}
+
+function rowLabel(c: Ctx, id: Row["id"]): string {
+  return c.rows.get(id)?.label ?? id;
+}
+
+function cite(c: Ctx, id: Row["id"], i: number, m: Metric): Citation {
+  const fy = c.years[i]!.label;
+  return { metricId: id, fiscalYear: fy, yearIndex: i, label: `${rowLabel(c, id)}, ${fy}`, metric: m };
+}
+
+/** Why a needed cell can't be used, naming the metric and year (PRD B4). */
+function missing(c: Ctx, id: Row["id"], i: number): string {
+  const m = cell(c, id, i);
+  const name = rowLabel(c, id);
+  if (i < 0 || i > c.L || !m) return `needs ${name} for an earlier fiscal year (none on this page)`;
+  const why = m.status === "n.m." ? "n.m. (not meaningful)" : "not reported";
+  return `needs ${name} for ${c.years[i]!.label}, which is ${why}`;
+}
+
+/** Labels of 53-week fiscal years that a growth cell at column i touches (that year or the prior one). */
+function weeks53For(c: Ctx, i: number): string[] {
+  const out: string[] = [];
+  for (const j of [i - 1, i]) if (j >= 0 && c.years[j]?.weeks53) out.push(c.years[j]!.label);
+  if (i === 0) {
+    // The prior year of column 0 is not on the page; the resolver's growth note names it.
+    for (const id of ["revenue_growth", "net_income_growth"] as const) {
+      for (const n of cell(c, id, 0)?.notes ?? []) {
+        const m = /(FY\d{2} \([A-Z][a-z]{2}-\d{2}\)) is a 53-week year/.exec(n);
+        if (m) out.push(m[1]!);
+      }
+    }
+  }
+  return out;
+}
+
+function weeks53Clause(labels: string[]): string {
+  const u = [...new Set(labels)];
+  if (!u.length) return "";
+  return u.length === 1
+    ? `; ${u[0]} is a 53-week year, so growth rates that include it are not like-for-like`
+    : `; ${u.join(" and ")} are 53-week years, so growth rates that include them are not like-for-like`;
+}
+
+/** Fiscal years are consecutive (fy increments by 1), so a CAGR's period count is unambiguous. */
+const consecutiveYears = (c: Ctx) => c.years.every((y, i) => i === 0 || y.fy === c.years[i - 1]!.fy + 1);
+
+function revenueCagr(c: Ctx): DerivedFigure | null {
+  if (c.L < 2 || !consecutiveYears(c)) return null;
+  const r0 = cell(c, "revenue", 0);
+  const rL = cell(c, "revenue", c.L);
+  if (!usable(r0) || !usable(rL) || r0.value <= 0 || rL.value <= 0) return null;
+  const periods = c.years[c.L]!.fy - c.years[0]!.fy;
+  const value = (rL.value / r0.value) ** (1 / periods) - 1;
+  return {
+    id: "revenue_cagr",
+    kind: "cagr",
+    label: `${periods}-year revenue CAGR (computed)`,
+    value,
+    display: ratioText(value),
+    formula: `(ending revenue / beginning revenue)^(1/${periods}) − 1`,
+    periods,
+    inputs: [cite(c, "revenue", 0, r0), cite(c, "revenue", c.L, rL)],
+  };
+}
+
+function ppChange(c: Ctx, id: Row["id"], i0: number, a: Usable, i1: number, b: Usable): DerivedFigure {
+  const value = b.value - a.value;
+  return {
+    id: "operating_margin_change",
+    kind: "pp_change",
+    label: `Change in ${rowLabel(c, id).toLowerCase()} (computed)`,
+    value,
+    display: ppText(value),
+    formula: "ending margin − beginning margin",
+    inputs: [cite(c, id, i0, a), cite(c, id, i1, b)],
+  };
+}
+
+// ---------------------------------------------------------------- talking points
+
+function p1Revenue(c: Ctx, cagr: DerivedFigure | null): BriefItem {
+  const title = "Scale and growth";
+  const rev = cell(c, "revenue", c.L);
+  if (!usable(rev)) return insufficient("point", "P1", title, [missing(c, "revenue", c.L)]);
+  const lab = c.years[c.L]!.label;
+  const out: BriefSentence[] = [];
+  const g = cell(c, "revenue_growth", c.L);
+  const cites1 = [cite(c, "revenue", c.L, rev)];
+  let t = `Revenue was ${formatLong(rev)} in ${lab}`;
+  if (usable(g)) {
+    const prior = c.L > 0 ? c.years[c.L - 1]!.label : "the prior fiscal year";
+    t += roundsToZero(g) ? `, unchanged (${mag(g)}) from ${prior}` : `, ${g.value > 0 ? "up" : "down"} ${mag(g)} from ${prior}`;
+    t += weeks53Clause(weeks53For(c, c.L));
+    cites1.push(cite(c, "revenue_growth", c.L, g));
+  }
+  out.push(sentence(`${t}.`, cites1));
+  if (cagr) {
+    const [b, e] = cagr.inputs;
+    const dir = e.metric.value! > b.metric.value! ? "rose" : e.metric.value! < b.metric.value! ? "fell" : "was unchanged";
+    const endpoints53 = [0, c.L].filter((i) => c.years[i]!.weeks53).map((i) => c.years[i]!.label);
+    out.push(sentence(
+      `Revenue ${dir} from ${formatLong(b.metric)} in ${b.fiscalYear} to ${formatLong(e.metric)} in ${e.fiscalYear}, a ${cagr.periods}-year CAGR of ${cagr.display} (computed: ${cagr.formula})${weeks53Clause(endpoints53)}.`,
+      [b, e], [cagr]));
+  }
+  return item("point", "P1", "ok", title, out);
+}
+
+function p2Margin(c: Ctx): BriefItem {
+  const title = "Operating margin";
+  const om = cell(c, "operating_margin", c.L);
+  if (!usable(om)) return insufficient("point", "P2", title, [missing(c, "operating_margin", c.L)]);
+  const lab = c.years[c.L]!.label;
+  const om0 = c.L > 0 ? cell(c, "operating_margin", 0) : undefined;
+  let t = `Operating margin (operating income / revenue) was ${formatValue(om)} in ${lab}`;
+  const cites = [cite(c, "operating_margin", c.L, om)];
+  const derived: DerivedFigure[] = [];
+  if (usable(om0)) {
+    const d = ppChange(c, "operating_margin", 0, om0, c.L, om);
+    const thr = THRESHOLDS.marginChangePp;
+    const phrase = shown(d.value) >= thr ? `an expansion of ${d.display}`
+      : shown(d.value) <= -thr ? `a contraction of ${d.display}`
+      : d.display === "0.0 pp" ? `a change of ${d.display}`
+      : `${d.value > 0 ? "higher" : "lower"} by ${d.display}`;
+    t += ` versus ${formatValue(om0)} in ${c.years[0]!.label}, ${phrase} (computed: ${d.formula})`;
+    cites.splice(0, 1, ...d.inputs);
+    derived.push(d);
+  }
+  return item("point", "P2", "ok", title, [sentence(`${t}.`, cites, derived)]);
+}
+
+function p3Ebitda(c: Ctx): BriefItem {
+  const title = "EBITDA and net income";
+  const e = cell(c, "ebitda", c.L);
+  if (isFinancialSicBrief(c.p.company.sic) && (!e || e.status === "n.m.")) {
+    return insufficient("point", "P3", title, ["EBITDA is not meaningful for financial institutions (n.m.)"]);
+  }
+  if (!usable(e)) return insufficient("point", "P3", title, [missing(c, "ebitda", c.L)]);
+  const lab = c.years[c.L]!.label;
+  const out: BriefSentence[] = [];
+  const em = cell(c, "ebitda_margin", c.L);
+  let t = `EBITDA (computed: operating income + D&A, unadjusted) was ${formatLong(e)} in ${lab}`;
+  const cites = [cite(c, "ebitda", c.L, e)];
+  if (usable(em)) {
+    t += `, a ${formatValue(em)} EBITDA margin`;
+    cites.push(cite(c, "ebitda_margin", c.L, em));
+  }
+  out.push(sentence(`${t}.`, cites));
+  const da = cell(c, "da", c.L);
+  if (da && da.status === "computed") {
+    out.push(sentence(
+      `D&A for ${lab} is itself computed (depreciation + amortization of intangibles) because the company does not tag a D&A total; it does not tie to the cash-flow line, and EBITDA inherits the difference.`,
+      [cite(c, "da", c.L, da)]));
+  }
+  const ni = cell(c, "net_income", c.L);
+  if (usable(ni)) {
+    const nm = cell(c, "net_margin", c.L);
+    const nc = [cite(c, "net_income", c.L, ni)];
+    let n = `Net income was ${formatLong(ni)} in ${lab}`;
+    if (usable(nm)) {
+      n += `, a ${formatValue(nm)} net margin`;
+      nc.push(cite(c, "net_margin", c.L, nm));
+    }
+    out.push(sentence(`${n}.`, nc));
+  }
+  return item("point", "P3", "ok", title, out);
+}
+
+// ---------------------------------------------------------------- risk
+
+type RuleResult = { fired: BriefItem } | { fired: null; needs?: string[] };
+
+function debtName(...ms: Metric[]): string {
+  return ms.some((m) => m.status === "computed") ? DEBT_COMPUTED : "Total debt (incl. finance leases)";
+}
+
+function declineRule(c: Ctx, rule: string, id: "revenue_growth" | "net_income_growth", what: string): RuleResult {
+  const g = cell(c, id, c.L);
+  if (!usable(g)) return { fired: null, needs: [missing(c, id, c.L)] };
+  if (g.value >= 0 || roundsToZero(g)) return { fired: null };
+  const prior = c.L > 0 ? c.years[c.L - 1]!.label : "the prior fiscal year";
+  const t = `${what} declined ${mag(g)} in ${c.years[c.L]!.label} from ${prior}${weeks53Clause(weeks53For(c, c.L))}.`;
+  return { fired: item("risk", rule, "ok", `Risk to probe: ${what.toLowerCase()} decline`, [sentence(t, [cite(c, id, c.L, g)])]) };
+}
+
+function r2MarginContraction(c: Ctx): RuleResult {
+  const a = cell(c, "operating_margin", c.L - 1);
+  const b = cell(c, "operating_margin", c.L);
+  const needs = [...(usable(a) ? [] : [missing(c, "operating_margin", c.L - 1)]), ...(usable(b) ? [] : [missing(c, "operating_margin", c.L)])];
+  if (!usable(a) || !usable(b)) return { fired: null, needs };
+  const d = ppChange(c, "operating_margin", c.L - 1, a, c.L, b);
+  if (shown(d.value) > -THRESHOLDS.marginChangePp) return { fired: null };
+  const t = `Operating margin fell from ${formatValue(a)} in ${c.years[c.L - 1]!.label} to ${formatValue(b)} in ${c.years[c.L]!.label}, a contraction of ${d.display} (computed: ${d.formula}).`;
+  return { fired: item("risk", "R2", "ok", "Risk to probe: margin contraction", [sentence(t, d.inputs, [d])]) };
+}
+
+function r3Slowdown(c: Ctx): RuleResult {
+  const g = (i: number) => cell(c, "revenue_growth", i);
+  const gL = g(c.L);
+  const gP = g(c.L - 1);
+  const needs = [...(usable(gP) ? [] : [missing(c, "revenue_growth", c.L - 1)]), ...(usable(gL) ? [] : [missing(c, "revenue_growth", c.L)])];
+  if (!usable(gL) || !usable(gP)) return { fired: null, needs };
+  if (shown(gL.value - gP.value) > -THRESHOLDS.growthSlowdownPp) return { fired: null };
+  // Extend back over every consecutive year in which growth was lower than the year before.
+  let s = c.L - 1;
+  while (s > 0) {
+    const prev = g(s - 1);
+    const cur = g(s)!;
+    if (!usable(prev) || !(cur.value! < prev.value)) break;
+    s--;
+  }
+  const idx = Array.from({ length: c.L - s + 1 }, (_, k) => s + k);
+  const cites = idx.map((i) => cite(c, "revenue_growth", i, g(i)!));
+  const fmt = (i: number) => `${formatValue(g(i)!)} in ${c.years[i]!.label}`;
+  const c53 = weeks53Clause(idx.flatMap((i) => weeks53For(c, i)));
+  const t = idx.length === 2
+    ? `Revenue growth slowed from ${fmt(s)} to ${fmt(c.L)}${c53}.`
+    : `Revenue growth was lower than the year before in every year from ${c.years[s + 1]!.label} to ${c.years[c.L]!.label}: ${idx.slice(0, -1).map(fmt).join(", ")} and ${fmt(c.L)}${c53}.`;
+  return { fired: item("risk", "R3", "ok", "Risk to probe: slowing growth", [sentence(t, cites)]) };
+}
+
+function r5DebtRise(c: Ctx): RuleResult {
+  const a = cell(c, "total_debt", 0);
+  const b = cell(c, "total_debt", c.L);
+  if (c.L < 1) return { fired: null, needs: [missing(c, "total_debt", -1)] };
+  const needs = [...(usable(a) ? [] : [missing(c, "total_debt", 0)]), ...(usable(b) ? [] : [missing(c, "total_debt", c.L)])];
+  if (!usable(a) || !usable(b)) return { fired: null, needs };
+  if (a.value <= 0) return { fired: null };
+  const value = b.value / a.value - 1;
+  if (shown(value) < THRESHOLDS.debtRisePct) return { fired: null };
+  const d: DerivedFigure = {
+    id: "total_debt_change",
+    kind: "pct_change",
+    label: "Change in total debt (computed)",
+    value,
+    display: ratioText(value),
+    formula: "ending / beginning − 1",
+    inputs: [cite(c, "total_debt", 0, a), cite(c, "total_debt", c.L, b)],
+  };
+  const out = [sentence(
+    `${debtName(a, b)} rose from ${formatLong(a)} at ${c.years[0]!.label} year-end to ${formatLong(b)} at ${c.years[c.L]!.label} year-end, an increase of ${d.display} (computed: ${d.formula}).`,
+    d.inputs, [d])];
+  if ((b.notes ?? []).some((n) => n.startsWith("Includes finance lease liabilities reported outside the debt lines"))) {
+    out.push(sentence(`The ${c.years[c.L]!.label} figure includes finance lease liabilities that the company presents outside its debt lines (see its source note).`, [cite(c, "total_debt", c.L, b)]));
+  }
+  return { fired: item("risk", "R5", "ok", "Risk to probe: rising debt", out) };
+}
+
+function r6AboveTrend(c: Ctx, cagr: DerivedFigure | null): RuleResult {
+  const g = cell(c, "revenue_growth", c.L);
+  if (!usable(g) || !cagr) {
+    const needs = usable(g) ? [] : [missing(c, "revenue_growth", c.L)];
+    if (!cagr) needs.push("needs positive revenue for the first and latest fiscal years, with at least three consecutive fiscal years on the page, for a CAGR");
+    return { fired: null, needs };
+  }
+  // Not like-for-like growth is not compared with the trend.
+  if (weeks53For(c, c.L).length || c.years[0]!.weeks53) return { fired: null };
+  if (shown(g.value - cagr.value) < THRESHOLDS.aboveTrendPp) return { fired: null };
+  const [b, e] = cagr.inputs;
+  const lab = c.years[c.L]!.label;
+  return {
+    fired: item("risk", "R6", "ok", "Risk to probe: high comparison base", [
+      sentence(
+        `Revenue growth of ${formatValue(g)} in ${lab} compares with a ${cagr.periods}-year revenue CAGR from ${b.fiscalYear} to ${e.fiscalYear} of ${cagr.display} (computed: ${cagr.formula}).`,
+        [cite(c, "revenue_growth", c.L, g), b, e], [cagr]),
+      sentence(`Growth in the next fiscal year is measured against ${lab} revenue of ${formatLong(e.metric)}.`, [e]),
+    ]),
+  };
+}
+
+function risk(c: Ctx, cagr: DerivedFigure | null): BriefItem {
+  const title = "Risk to probe";
+  if (c.L < 0) return insufficient("risk", "R", title, ["needs at least one fiscal year of reported data"]);
+  const rules: (() => RuleResult)[] = [
+    () => declineRule(c, "R1", "revenue_growth", "Revenue"),
+    () => r2MarginContraction(c),
+    () => r3Slowdown(c),
+    () => declineRule(c, "R4", "net_income_growth", "Net income"),
+    () => r5DebtRise(c),
+    () => r6AboveTrend(c, cagr),
+  ];
+  const needs: string[] = [];
+  for (const r of rules) {
+    const res = r();
+    if (res.fired) return res.fired;
+    if (res.needs) needs.push(...res.needs);
+  }
+  if (needs.length) return insufficient("risk", "R", title, needs);
+  const T = THRESHOLDS;
+  return item("risk", "R0", "no-trigger", title, [sentence(
+    `No risk rule fired for ${c.years[c.L]!.label}: revenue did not decline, operating margin did not contract by ${T.marginChangePp.toFixed(1)} pp or more, revenue growth did not slow by ${T.growthSlowdownPp.toFixed(1)} pp or more, net income did not decline, total debt did not rise ${T.debtRisePct}% or more over the years shown, and revenue growth was not ${T.aboveTrendPp.toFixed(1)} pp or more above its CAGR.`,
+    [], [], "rule-note")]);
+}
+
+// ---------------------------------------------------------------- rates angle
+
+function rates(c: Ctx): BriefItem {
+  const title = "Rates angle";
+  const t10 = c.p.macro.dgs10;
+  const ff = c.p.macro.fedfunds;
+  const date = (m: Metric) => {
+    const s = m.sources.find((x) => x.kind === "fred");
+    return s && s.kind === "fred" ? s.observationDate : "";
+  };
+  const macroCite = (id: "dgs10" | "fedfunds", m: Metric, when: string): Citation =>
+    ({ metricId: id, fiscalYear: null, yearIndex: null, label: `${m.label}, ${when}`, metric: m });
+  const ok10 = usable(t10) && date(t10) !== "";
+  const okFF = usable(ff) && date(ff) !== "";
+  if (!ok10 && !okFF) {
+    return insufficient("rates", "X1", title, [`needs the ${t10.label} (FRED DGS10) and the ${ff.label} (FRED FEDFUNDS), which are unavailable on this page`]);
+  }
+  const out: BriefSentence[] = [];
+  if (ok10) {
+    const d = date(t10);
+    out.push(sentence(`The 10-year Treasury yield was ${formatValue(t10)} as of ${d} (FRED DGS10).`, [macroCite("dgs10", t10, d)]));
+  } else {
+    out.push(sentence(`The ${t10.label} (FRED DGS10) is unavailable on this page.`, [], [], "rule-note"));
+  }
+  if (okFF) {
+    const mon = monthYear(date(ff));
+    out.push(sentence(`The effective federal funds rate averaged ${formatValue(ff)} in ${mon} (FRED FEDFUNDS, monthly average).`, [macroCite("fedfunds", ff, `${mon} average`)]));
+  } else {
+    out.push(sentence(`The ${ff.label} (FRED FEDFUNDS) is unavailable on this page.`, [], [], "rule-note"));
+  }
+  const debt = cell(c, "total_debt", c.L);
+  const cash = cell(c, "cash", c.L);
+  if (usable(debt) && usable(cash)) {
+    // No over-/under-leverage judgment: the page's cash line excludes short-term investments (brief-rules-v2, X1).
+    const name = debtName(debt);
+    out.push(sentence(
+      `At ${c.years[c.L]!.label} year-end, ${name.charAt(0).toLowerCase()}${name.slice(1)} was ${formatLong(debt)} and cash & cash equivalents were ${formatLong(cash)}; the cash line excludes short-term investments and marketable securities, so the difference between the two is not net debt.`,
+      [cite(c, "total_debt", c.L, debt), cite(c, "cash", c.L, cash)]));
+  } else {
+    const needs = c.L < 0 ? ["no fiscal year on this page"] : [
+      ...(usable(debt) ? [] : [missing(c, "total_debt", c.L).replace(/^needs /, "")]),
+      ...(usable(cash) ? [] : [missing(c, "cash", c.L).replace(/^needs /, "")]),
+    ];
+    out.push(sentence(`The balance-sheet comparison is omitted: ${needs.join("; ")}.`, [], [], "rule-note"));
+  }
+  if (ok10) {
+    out.push(sentence("In a DCF, the 10-year Treasury yield is the usual proxy for the risk-free rate, so a higher yield means a higher discount rate and a lower present value for the same cash flows, all else equal.", [], [], "definition"));
+  }
+  if (okFF) {
+    out.push(sentence("Short-term rates such as fed funds are the reference for interest earned on cash and for the cost of floating-rate borrowing.", [], [], "definition"));
+  }
+  return item("rates", "X1", "ok", title, out);
+}
+
+// ---------------------------------------------------------------- entry point
+
+/** Pure: identical Profile in, byte-identical Brief out (PRD B6). */
+export function buildBrief(p: Profile): Brief {
+  const years = p.table.years;
+  const c: Ctx = { p, years, L: years.length - 1, rows: new Map(p.table.rows.map((r) => [r.id, r])) };
+  let items: BriefItem[];
+  if (c.L < 0) {
+    const none = ["needs at least one fiscal year of reported data"];
+    items = [
+      insufficient("point", "P1", "Scale and growth", none),
+      insufficient("point", "P2", "Operating margin", none),
+      insufficient("point", "P3", "EBITDA and net income", none),
+      insufficient("risk", "R", "Risk to probe", none),
+      rates(c),
+    ];
+  } else {
+    const cagr = revenueCagr(c);
+    items = [p1Revenue(c, cagr), p2Margin(c), p3Ebitda(c), risk(c, cagr), rates(c)];
+  }
+  return { yearLabel: years[c.L]?.label ?? "", items, allInsufficient: items.every((i) => i.status === "insufficient") };
+}

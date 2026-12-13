@@ -11,38 +11,41 @@ const tickers = ["AAPL", "KO", "MSFT"] as const;
 
 describe("interview brief", () => {
   for (const t of tickers) {
-    it(`${t}: 3 talking points, 1 risk, 1 rates angle, every item sourced`, async () => {
+    it(`${t}: 3 talking points, 1 risk, 1 rates angle, every cited cell sourced`, async () => {
       const p = await profile(t);
-      const b = buildBrief(p)!;
-      expect(b).not.toBeNull();
-      expect(b.items.filter((i) => i.kind === "point")).toHaveLength(3);
-      expect(b.items.filter((i) => i.kind === "risk")).toHaveLength(1);
-      expect(b.items.filter((i) => i.kind === "rates")).toHaveLength(1);
+      const b = buildBrief(p);
+      expect(b.items.map((i) => i.kind)).toEqual(["point", "point", "point", "risk", "rates"]);
+      expect(b.items.every((i) => i.status === "ok")).toBe(true);
       for (const item of b.items) {
-        expect(item.basis.length).toBeGreaterThan(0);
-        for (const { metric } of item.basis) expect(metric.sources.length).toBeGreaterThan(0);
+        expect(item.sentences.some((s) => s.cites.length > 0)).toBe(true);
+        for (const s of item.sentences) for (const { metric } of s.cites) expect(metric.sources.length).toBeGreaterThan(0);
       }
     });
   }
 
   it("quotes the exact displayed values, never new numbers", async () => {
     const p = await profile("AAPL");
-    const b = buildBrief(p)!;
+    const b = buildBrief(p);
     const rev = row(p, "revenue").cells.at(-1)!;
     const om = row(p, "operating_margin").cells.at(-1)!;
     expect(b.items[0]!.text).toContain(formatLong(rev));
     expect(b.items[1]!.text).toContain(formatValue(om));
-    // Each item's basis objects are the profile's own metrics (same provenance).
+    // Each cited object is the profile's own metric (same provenance).
     const all = new Set(p.table.rows.flatMap((r) => r.cells).concat([p.macro.dgs10, p.macro.fedfunds]));
-    for (const item of b.items) for (const { metric } of item.basis) expect(all.has(metric)).toBe(true);
+    for (const item of b.items) for (const s of item.sentences) for (const { metric } of s.cites) expect(all.has(metric)).toBe(true);
   });
 
-  it("skips items whose inputs are missing instead of guessing", async () => {
+  it("says the data is insufficient instead of guessing when every input is missing", async () => {
     const p = structuredClone(await profile("KO")) as Profile;
     for (const r of p.table.rows) for (const c of r.cells) { c.value = null; c.status = "not-reported"; }
-    p.macro.dgs10.value = null;
-    p.macro.dgs10.status = "not-reported";
-    expect(buildBrief(p)).toBeNull();
+    for (const m of [p.macro.dgs10, p.macro.fedfunds]) { m.value = null; m.status = "not-reported"; }
+    const b = buildBrief(p);
+    expect(b.allInsufficient).toBe(true);
+    expect(b.items).toHaveLength(5);
+    for (const item of b.items) {
+      expect(item.text).toMatch(/^Not enough reported data for this item: /);
+      expect(item.sentences.flatMap((s) => s.cites)).toEqual([]);
+    }
   });
 });
 
