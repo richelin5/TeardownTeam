@@ -202,6 +202,34 @@ ol.sources .src a { overflow-wrap: anywhere; }
   .compare-form input { min-width: 0; flex: 1 1 160px; }
 }
 @media print {
-  .actions, .chips, .compare-form, .intro { display: none; }
-  .brief { break-inside: avoid; }
+  .actions, .chips, .compare-form, .intro, .brief { display: none; }
+  .print-only { display: block; font-size: 8pt; margin: 1px 0; }
+
+}
+
+/* v2 F4/F5: focus, tap targets, landing polish, error states, table scroll cue */
+a:focus-visible, button:focus-visible, input:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.print-only { display: none; }
+.chip { min-height: 44px; display: inline-flex; align-items: center; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; }
+.is-landing .examples { display: none; }
+.intro > * { max-width: 900px; }
+.walkaway ul { margin: 4px 0 0; padding-left: 20px; }
+.msg.error:focus { outline: 3px solid var(--err-ink); outline-offset: 2px; }
+.fail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.fail-chips { margin: 10px 0 0; }
+.fail-chips .chip { margin-right: 6px; background: #fff; }
+.rates-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.table-wrap { background: linear-gradient(to right, var(--bg) 30%, rgba(255,255,255,0)), linear-gradient(to left, var(--bg) 30%, rgba(255,255,255,0)) 100% 0, radial-gradient(farthest-side at 0 50%, rgba(0,0,0,.22), rgba(0,0,0,0)), radial-gradient(farthest-side at 100% 50%, rgba(0,0,0,.22), rgba(0,0,0,0)) 100% 0; background-repeat: no-repeat; background-size: 40px 100%, 40px 100%, 14px 100%, 14px 100%; background-attachment: local, local, scroll, scroll; }
+@media (max-width: 600px) {
+  .site-header nav a, .site-footer > a, .examples a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 8px; }
+  .examples a { padding: 0 14px; }
+  .search input, .search button, .compare-form input, .compare-form button { min-height: 44px; }
+  .compare-form button, .search button { padding: 0 18px; }
+  .brief, .brief p, .brief-basis, .brief > p { font-size: 14px; }
+  .chart .tick, .chart .chart-legend, .chart .bar-label { font-size: 12px; }
+  .actions .btn, .fail-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .fail-actions .btn { flex: 1 1 auto; }
+  .msg, .banner { overflow-wrap: anywhere; }
+  .site-header, .site-footer, main { padding-left: 12px; padding-right: 12px; }
 }
