@@ -1,9 +1,10 @@
 /** Profile page: search → GET /api/teardown → render. Text-only DOM APIs; no metric math here. */
-import type { ErrorBody, FilingRef, Metric, Profile } from "../contracts/profile";
+import type { FilingRef, Metric, Profile } from "../contracts/profile";
 import { revenueChart, marginChart, NARROW, WIDE } from "./charts";
 import { clear, el } from "./dom";
 import { describeSource, fiscalYearEndText, formatLong, formatValue, macroDateText, safeUrl, statusText } from "./format";
 import { normalizeTickerUi } from "./ticker";
+import { describeFailure, edgarSearchUrl, type Failure } from "./errors";
 import { BRIEF_EMPTY, buildBrief } from "../insights/brief";
 import { buildComparison, COMPARE_ROWS, MIN_COMPARE, parseCompare, partitionResults } from "../insights/compare";
 import { buildExport, exportFilename, profileCsv } from "../insights/csv";
@@ -343,7 +344,16 @@ function actions(p: Profile): HTMLElement {
   return el("p", { class: "actions screen-only" }, xlsxBtn, csvBtn, cmp);
 }
 
+/** X6: SEC data loaded but FRED rates did not. Say so inline; the rest of the profile is unaffected. */
+function ratesNotice(p: Profile): HTMLElement[] {
+  if (p.macro.dgs10.status !== "not-reported" && p.macro.fedfunds.status !== "not-reported") return [];
+  const retry = el("button", { type: "button", class: "btn btn-ghost retry" }, "Try again for rates");
+  retry.addEventListener("click", () => void load(p.company.ticker));
+  return [el("div", { class: "banner rates-notice screen-only", role: "status" }, "Rates are not reported right now: FRED (the St. Louis Fed's data service) didn't respond. The financials below are unaffected. ", retry)];
+}
+
 function render(p: Profile) {
+  setLanding(false);
   notes.length = 0;
   cells.length = 0;
   byCellId.clear();
@@ -363,6 +373,7 @@ function render(p: Profile) {
         c.exchanges.length ? el("span", {}, c.exchanges.join(", ")) : null),
       el("p", { class: "filings" }, filingLine("Latest 10-K", p.filings.latest10K), filingLine("Latest 10-Q", p.filings.latest10Q))),
     el("section", { class: "macro", "aria-label": "Rates" }, macroItem(p.macro.dgs10), macroItem(p.macro.fedfunds), el("span", { class: "muted attribution" }, p.macro.attribution)),
+    ...ratesNotice(p),
     actions(p),
   );
   if (p.warnings.length) app.append(el("ul", { class: "warnings" }, ...p.warnings.map((w) => el("li", {}, w))));
@@ -371,7 +382,7 @@ function render(p: Profile) {
     el("p", { class: "legend muted" }, "c = computed \u00b7 hover, focus or tap any number for its source \u00b7 Enter opens the source"),
   );
   const brief = briefSection(p);
-  if (brief) app.append(brief);
+  if (brief) app.append(brief, el("p", { class: "print-only brief-print-note" }, "Interview Brief: see the web version."));
   app.append(
     el("section", { class: "charts", id: "charts" }),
     sourcesPanel(p.table.years.map((y) => y.label)),
@@ -386,12 +397,15 @@ function message(kind: "info" | "error", text: string, extra?: Node) {
   app.append(el("div", { class: `msg ${kind}`, role: kind === "error" ? "alert" : "status" }, text, extra ?? ""));
 }
 
+const setLanding = (on: boolean) => document.body.classList.toggle("is-landing", on);
+
 function intro() {
   clear(app);
+  setLanding(true);
   document.title = "Company Teardown";
   const ex = (t: string, label: string) => el("a", { class: "chip", href: `/?ticker=${t}`, "data-ticker": t }, el("strong", {}, t), ` ${label}`);
   app.append(el("section", { class: "intro", "aria-labelledby": "intro-h" },
-    el("p", { class: "eyebrow" }, "Company Teardown"),
+    el("p", { class: "eyebrow" }, "For finance-interview prep"),
     el("h1", { id: "intro-h" }, "Walk into the interview knowing the company."),
     el("p", { class: "lede" }, "Type a US-listed ticker and get a banker-style profile built from the company's own SEC filings, with a source on every number."),
     el("p", { class: "chips" }, ex("AAPL", "Apple"), ex("KO", "Coca-Cola"), ex("MSFT", "Microsoft"),
@@ -399,8 +413,8 @@ function intro() {
     el("div", { class: "who" },
       el("h2", {}, "Who it's for"),
       el("p", {}, "Students preparing for finance interviews (investment banking, equity research, corporate finance) who want to know a company well enough to discuss it."),
-      el("p", { class: "walkaway" }, el("strong", {}, "You walk away with: "),
-        "five fiscal years of financials with the filing behind every number; an Interview Brief of talking points; a side-by-side Compare of 2\u20133 companies; and an Excel or CSV download that keeps the sources.")),
+      el("div", { class: "walkaway" }, el("strong", {}, "You walk away with:"),
+        el("ul", {}, el("li", {}, "Five fiscal years of financials, with the filing behind every number"), el("li", {}, "An Interview Brief of talking points"), el("li", {}, "Compare of 2\u20133 companies side by side"), el("li", {}, "Excel or CSV download that keeps the sources")))),
     el("h2", { class: "how-h" }, "How it works"),
     el("ol", { class: "how" },
       el("li", {}, el("strong", {}, "1. Pick a company. "), "Any US-listed company that files 10-Ks with the SEC. Foreign filers are not supported, and banks and insurers show \u201cn.m.\u201d for some measures."),
@@ -409,22 +423,44 @@ function intro() {
     el("p", { class: "fine muted" }, "Free, no sign-in. No AI makes up the numbers: the Interview Brief is written by fixed rules from the sourced numbers. Not investment advice.")));
 }
 
-const BAD_TICKER = "That doesn't look like a ticker. Use 1\u201310 letters, digits or '-'.";
+const isProfile = (b: unknown): b is Profile => typeof b === "object" && b !== null && "table" in b && "company" in b;
 
-/** GET /api/teardown, returning the profile or the user-facing error text. */
-async function fetchProfile(ticker: string): Promise<Profile | string> {
+/** GET /api/teardown, returning the profile or a Failure (plain-language message plus next step; see errors.ts). */
+async function fetchProfile(ticker: string): Promise<Profile | Failure> {
+  if (!navigator.onLine) return describeFailure(ticker, { type: "network", online: false });
+  let res: Response;
   try {
-    const res = await fetch(`/api/teardown?ticker=${encodeURIComponent(ticker)}`, { headers: { Accept: "application/json" } });
-    const body = (await res.json()) as Profile | ErrorBody;
-    if (res.ok && !("error" in body)) return body;
-    const e = "error" in body ? body.error : { code: "internal", message: "Unexpected response." };
-    return res.status === 400 ? BAD_TICKER
-      : res.status === 404 ? e.message
-      : res.status === 422 ? `${ticker} isn't supported yet (foreign/IFRS filer or no US GAAP data).`
-      : "SEC or FRED didn't respond. Try again in a minute.";
+    res = await fetch(`/api/teardown?ticker=${encodeURIComponent(ticker)}`, { headers: { Accept: "application/json" } });
   } catch {
-    return "Couldn't reach the server. Check your connection and try again.";
+    return describeFailure(ticker, { type: "network", online: navigator.onLine });
   }
+  let body: unknown = null;
+  let json = true;
+  try { body = await res.json(); } catch { json = false; }
+  if (res.ok && json && isProfile(body)) return body;
+  return describeFailure(ticker, { type: "http", status: res.status, json: json && !res.ok ? true : false, retryAfter: res.headers.get("retry-after") });
+}
+
+const exampleLinks = (): HTMLElement =>
+  el("p", { class: "muted fail-chips" }, "Try one of these: ",
+    ...["AAPL", "KO", "MSFT"].flatMap((t, i) => [i ? " " : "", el("a", { class: "chip", href: `/?ticker=${t}`, "data-ticker": t }, t)]));
+
+/** Error message with its next step; role=alert, focusable so focus can move to it. */
+function failureBox(f: Failure, o: { ticker: string; compare?: boolean; onRetry?: () => void; extra?: Node[] }): HTMLElement {
+  const box = el("div", { class: "msg error", role: "alert", tabindex: "-1" },
+    o.compare ? el("strong", {}, `${o.ticker}: `) : "", f.message, " ", el("span", { class: "next" }, o.compare ? f.nextCompare : f.next));
+  const row = el("p", { class: "fail-actions" });
+  if (f.retry && o.onRetry) {
+    const b = el("button", { type: "button", class: "btn retry" }, "Try again");
+    b.addEventListener("click", o.onRetry);
+    row.append(b);
+  }
+  const edgar = f.edgar ? edgarSearchUrl(o.ticker) : null;
+  if (edgar) row.append(el("a", { class: "btn btn-ghost", href: edgar, rel: "noopener noreferrer", target: "_blank" }, "Search EDGAR"));
+  for (const n of o.extra ?? []) row.append(n);
+  if (row.childNodes.length) box.append(row);
+  if (f.suggest && !o.compare) box.append(exampleLinks());
+  return box;
 }
 
 function compareForm(value: string): HTMLElement {
@@ -452,6 +488,7 @@ function skeletonTable(cols: string[]): HTMLElement {
  * minute per IP, so one compare costs at most 3 of them (CDN-cached profiles cost nothing upstream).
  */
 async function compare(raw: string, push: boolean) {
+  setLanding(false);
   const input = parseCompare(raw, normalizeTickerUi);
   const list = input.tickers;
   if (push) history.pushState(null, "", `/?compare=${list.join(",")}`);
@@ -477,20 +514,26 @@ async function compare(raw: string, push: boolean) {
   const results = await Promise.all(list.map(fetchProfile));
   loading.remove();
   skel.remove();
-  const { ok, failed } = partitionResults(list, results);
+  const failures = new Map<string, Failure>();
+  results.forEach((r, i) => { if (!isProfile(r)) failures.set(list[i]!, r); });
+  const { ok, failed } = partitionResults(list, results.map((r) => (isProfile(r) ? r : r.message)));
+  let firstBox: HTMLElement | null = null;
   for (const f of failed) {
-    app.append(el("div", { class: "msg error cmp-fail", role: "alert" },
-      el("strong", {}, f.ticker), `: ${f.message} `,
-      ok.length >= MIN_COMPARE ? "The other companies are still compared below. " : "",
-      "Next step: check the spelling and edit the list above, or ",
-      el("a", { href: `/?compare=${list.join(",")}`, "data-compare": list.join(",") }, "try again"), "."));
+    const fail = failures.get(f.ticker)!;
+    const rest = list.filter((t) => t !== f.ticker);
+    const remove = rest.length ? el("a", { class: "btn btn-ghost", href: `/?compare=${rest.join(",")}`, "data-compare": rest.join(",") }, `Remove ${f.ticker}`) : null;
+    const box = failureBox(fail, { ticker: f.ticker, compare: true, onRetry: () => void compare(list.join(","), false), extra: remove ? [remove] : [] });
+    if (ok.length >= MIN_COMPARE) box.insertBefore(document.createTextNode(" The other companies are still compared below."), box.querySelector(".next")!.nextSibling);
+    firstBox ??= box;
+    app.append(box);
   }
+  firstBox?.focus();
   if (ok.length < MIN_COMPARE) {
     if (ok.length === 1) {
       app.append(el("div", { class: "msg info", role: "status" }, `Only ${ok[0]!.company.ticker} loaded, so there is nothing to compare. Fix the ticker above, or open `,
         el("a", { href: `/?ticker=${ok[0]!.company.ticker}`, "data-ticker": ok[0]!.company.ticker }, `the ${ok[0]!.company.ticker} profile`), "."));
     }
-    status.textContent = `Could not compare: ${failed.map((f) => f.ticker).join(", ")} failed to load.`;
+    status.textContent = failed.length ? `Could not compare: ${failed.map((f) => f.ticker).join(", ")} failed to load.` : "Could not compare.";
     return;
   }
   const c = buildComparison(ok);
@@ -509,7 +552,8 @@ async function compare(raw: string, push: boolean) {
     ...(c.periodNote ? [el("p", { class: "banner period-note", role: "note" }, c.periodNote)] : []),
     el("div", { class: "table-block" },
       el("p", { class: "table-caption muted" }, "Each company's latest fiscal year from its 10-K XBRL data. $ in millions."),
-      el("div", { class: "table-wrap", role: "region", "aria-label": "Comparison", tabindex: "0" }, el("table", { class: "fin" }, thead, tbody))),
+      el("div", { class: "table-wrap", role: "region", "aria-label": "Comparison", tabindex: "0" }, el("table", { class: "fin" }, thead, tbody)),
+      el("p", { class: "swipe-hint muted", "aria-hidden": "true" }, "Swipe to see every company \u2192")),
     ...(colWarnings.length ? [el("ul", { class: "warnings cmp-warnings", "aria-label": "Company notes" }, ...colWarnings.map((w) => el("li", {}, w)))] : []),
     el("p", { class: "legend muted" }, "c = computed \u00b7 hover, focus or tap any number for its source \u00b7 click a ticker for its full profile"),
     sourcesPanel(c.columns.map((x) => x.ticker)),
@@ -519,12 +563,16 @@ async function compare(raw: string, push: boolean) {
 }
 
 async function load(ticker: string) {
+  setLanding(false);
   status.textContent = `Loading ${ticker}\u2026`;
   message("info", `Loading ${ticker}\u2026`);
   const r = await fetchProfile(ticker);
-  if (typeof r === "string") {
-    message("error", r, el("p", { class: "muted" }, "Try one of these: ", el("a", { href: "/?ticker=AAPL", "data-ticker": "AAPL" }, "AAPL"), ", ", el("a", { href: "/?ticker=KO", "data-ticker": "KO" }, "KO"), ", ", el("a", { href: "/?ticker=MSFT", "data-ticker": "MSFT" }, "MSFT"), "."));
-    status.textContent = r;
+  if (!isProfile(r)) {
+    clear(app);
+    const box = failureBox(r, { ticker, onRetry: () => void load(ticker) });
+    app.append(box);
+    box.focus();
+    status.textContent = `${r.message} ${r.next}`;
     return;
   }
   render(r);
@@ -535,8 +583,13 @@ async function load(ticker: string) {
 function lookup(raw: string, push: boolean) {
   const t = normalizeTickerUi(raw);
   if (!t) {
-    message("error", BAD_TICKER);
-    status.textContent = BAD_TICKER;
+    const f = describeFailure(raw.trim(), { type: "http", status: 400, json: true });
+    setLanding(false);
+    clear(app);
+    const box = failureBox(f, { ticker: "" });
+    app.append(box);
+    box.focus();
+    status.textContent = f.message;
     return;
   }
   input.value = t;

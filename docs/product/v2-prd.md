@@ -38,7 +38,7 @@ Priority rule: correctness and sourcing > coverage > polish > new features. Buil
 - B8. Given a quoted number, Then it is the displayed string of the same Metric (`formatLong` or `formatValue`). A test asserts every number in the sentence equals one in its basis.
 - B9. Given the 10-year yield, fed funds and balance-sheet numbers, When the rates angle renders, Then it states only the levels and the observation dates, and a definitional sentence about discount rates. It never says what rates "will" do, and never says debt "will be refinanced at higher rates".
 - B10. Given a financial institution (EBITDA n.m.), Then the EBITDA item is replaced by the "not enough reported data" text with the reason "not meaningful for financial institutions".
-- B11. Given print, Then the one-page landscape print still fits (v1 criterion). The Brief is either hidden in print or fits the page; ux-designer decides, QA checks AAPL, MSFT, KO.
+- B11. Given print, Then the one-page landscape print still fits (v1 criterion). The Brief is either hidden in print or fits the page; ux-designer decides, QA checks AAPL, MSFT, KO. **Decision (F5): the Brief is hidden in print and replaced by one line, "Interview Brief: see the web version." (it does not fit on the one page); AAPL, MSFT, KO each print on 1 page.**
 
 **Gap list (draft `src/insights/brief.ts`)**
 - Draft does: 3 points, 1 risk, 1 rates item by fixed rules; `usable()` excludes not-reported and n.m.; basis list with footnotes per item; quotes display strings; test for counts, basis sourced, and all-missing returns null.
@@ -131,7 +131,7 @@ Priority rule: correctness and sourcing > coverage > polish > new features. Buil
 | X2 | Valid shape, not in SEC map (404) | "We couldn't find 'ZZZZ' among US SEC filers." | Check the spelling; try an example; EDGAR company search link |
 | X3 | Unsupported filer (422: foreign/IFRS, no US GAAP data) | "ZZZZ files in a format we don't support yet (foreign or IFRS filers)." | Try a US filer; link to its filings on sec.gov if known |
 | X4 | SEC down or 5xx (502) | "The SEC data service isn't responding. Nothing is wrong with your ticker." | "Try again" button; retry after about a minute |
-| X5 | Rate-limited (429 or 502 with a rate-limit cause) | "Too many requests right now. Wait a minute and try again." | Try again button; no automatic retry loop |
+| X5 | Rate-limited (429 or 502 with a rate-limit cause) | "Too many requests right now. Wait about 5 minutes and try again." (5 minutes matches the 300 s cache on SEC rate-limit errors) | Try again button; no automatic retry loop |
 | X6 | FRED down while SEC works | The profile still renders; the rates strip says "not reported (FRED unavailable)" and the Brief omits the rates item with the B4 text | Try again for rates |
 | X7 | Offline (`navigator.onLine` false or fetch throws) | "You look offline. Check your connection." | Try again button |
 | X8 | Non-JSON or HTML response (CDN error page) | Same as X4 | Try again button |

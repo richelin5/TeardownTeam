@@ -25,6 +25,17 @@ for (const [name, w, h] of [["desktop", 1280, 900], ["390", 390, 844]]) {
   assert.match(text, /Free, no sign-in/); assert.match(text, /Not investment advice/); assert.match(text, /FRED \(St\. Louis Fed\), with their dates/);
   assert.doesNotMatch(text, /today's|from the Fed\b|Federal Reserve/i); assert.match(text, /Excel or CSV/); log(`${name}: honest copy`);
   assert.ok((await pg.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0); log(`${name}: no horizontal scroll`);
+  assert.equal(await pg.locator(".examples").isVisible(), false); log(`${name}: header examples row hidden on the landing`);
+  if (w <= 600) {
+    for (const sel of [".chips a", ".site-header nav a", ".site-footer > a", ".search input", ".search button"]) {
+      for (const bx of await pg.locator(sel).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim(), r.width, r.height]; }))) assert.ok(bx[2] >= 44, `tap target ${sel} ${bx}`);
+    }
+    log(`${name}: chips, nav, footer links and search are >= 44 px tall`);
+  }
+  const eyebrow = await pg.locator(".eyebrow").innerText(); assert.equal(eyebrow.toLowerCase(), "for finance-interview prep");
+  const left = await pg.evaluate(() => [".intro h1", ".who", ".how"].map((s) => document.querySelector(s).getBoundingClientRect().left));
+  assert.ok(Math.max(...left) - Math.min(...left) < 1, `left edges ${left}`); log(`${name}: hero, who and how-it-works share a left edge`);
+  assert.equal(await pg.locator(".walkaway li").count(), 4);
   await pg.screenshot({ path: `${out}/landing-${name}.png`, fullPage: true });
   if (name === "desktop") {
     await pg.emulateMedia({ media: "print" });
@@ -38,6 +49,7 @@ for (const [name, w, h] of [["desktop", 1280, 900], ["390", 390, 844]]) {
   assert.equal(new URL(pg.url()).search, "?ticker=KO");
   assert.equal(await pg.evaluate(() => window.__noReload), true); log(`${name}: chip loads profile, no reload, URL /?ticker=KO`);
   // brand link returns to landing from a profile
+  assert.equal(await pg.locator(".examples").isVisible(), true); // examples row stays on profile pages
   await pg.click("a.brand");
   await pg.waitForSelector(".intro");
   assert.equal(new URL(pg.url()).pathname + new URL(pg.url()).search, "/");
