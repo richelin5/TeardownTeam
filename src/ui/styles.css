@@ -162,6 +162,11 @@ ol.sources .src a { overflow-wrap: anywhere; }
 .eyebrow { margin: 18px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-2); }
 .intro h1 { font-size: 28px; line-height: 1.2; margin: 6px 0 8px; max-width: 720px; }
 .lede { font-size: 16px; max-width: 720px; margin: 0 0 14px; }
+.who { background: var(--panel); border-radius: 6px; padding: 12px 16px; margin: 0 0 18px; max-width: 720px; }
+.who h2, .how-h { font-size: 17px; margin: 0 0 4px; }
+.who p { margin: 4px 0; }
+.how-h { margin-top: 4px; }
+.fine { margin: 14px 0 0; font-size: 13px; max-width: 720px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 20px; }
 .chip { display: inline-block; padding: 7px 14px; border: 1px solid var(--rule); border-radius: 999px; text-decoration: none; color: var(--ink); background: #fff; }
 .chip:hover, .chip:focus-visible { border-color: var(--accent); }
@@ -197,6 +202,6 @@ ol.sources .src a { overflow-wrap: anywhere; }
   .compare-form input { min-width: 0; flex: 1 1 160px; }
 }
 @media print {
-  .actions, .chips, .compare-form { display: none; }
+  .actions, .chips, .compare-form, .intro { display: none; }
   .brief { break-inside: avoid; }
 }

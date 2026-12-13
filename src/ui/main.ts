@@ -388,17 +388,25 @@ function message(kind: "info" | "error", text: string, extra?: Node) {
 
 function intro() {
   clear(app);
+  document.title = "Company Teardown";
   const ex = (t: string, label: string) => el("a", { class: "chip", href: `/?ticker=${t}`, "data-ticker": t }, el("strong", {}, t), ` ${label}`);
-  app.append(el("section", { class: "intro" },
-    el("p", { class: "eyebrow" }, "For students preparing for finance interviews"),
-    el("h1", {}, "Walk into the interview knowing the company."),
-    el("p", { class: "lede" }, "Type a US-listed ticker and get five years of a company's real financials from its own SEC filings, a source on every number, today's rates from the Federal Reserve, and an Interview Brief you can talk through. Free, and no AI makes up the numbers."),
+  app.append(el("section", { class: "intro", "aria-labelledby": "intro-h" },
+    el("p", { class: "eyebrow" }, "Company Teardown"),
+    el("h1", { id: "intro-h" }, "Walk into the interview knowing the company."),
+    el("p", { class: "lede" }, "Type a US-listed ticker and get a banker-style profile built from the company's own SEC filings, with a source on every number."),
     el("p", { class: "chips" }, ex("AAPL", "Apple"), ex("KO", "Coca-Cola"), ex("MSFT", "Microsoft"),
       el("a", { class: "chip chip-alt", href: "/?compare=AAPL,KO,MSFT", "data-compare": "AAPL,KO,MSFT" }, "Compare all three")),
+    el("div", { class: "who" },
+      el("h2", {}, "Who it's for"),
+      el("p", {}, "Students preparing for finance interviews (investment banking, equity research, corporate finance) who want to know a company well enough to discuss it."),
+      el("p", { class: "walkaway" }, el("strong", {}, "You walk away with: "),
+        "five fiscal years of financials with the filing behind every number; an Interview Brief of talking points; a side-by-side Compare of 2\u20133 companies; and an Excel or CSV download that keeps the sources.")),
+    el("h2", { class: "how-h" }, "How it works"),
     el("ol", { class: "how" },
-      el("li", {}, el("strong", {}, "1. Pick a company. "), "Any US-listed ticker that files 10-Ks with the SEC."),
-      el("li", {}, el("strong", {}, "2. Check the numbers. "), "Revenue, margins, EBITDA, cash and debt for five fiscal years. Hover any number to see the exact filing and line it came from."),
-      el("li", {}, el("strong", {}, "3. Prepare your story. "), "Read the Interview Brief, compare against peers, and export to Excel to build your own comps."))));
+      el("li", {}, el("strong", {}, "1. Pick a company. "), "Any US-listed company that files 10-Ks with the SEC. Foreign filers are not supported, and banks and insurers show \u201cn.m.\u201d for some measures."),
+      el("li", {}, el("strong", {}, "2. Check the sources. "), "Hover, focus or tap any number to see the exact filing it came from. Computed figures say so and show their formula. The latest rates come from FRED (St. Louis Fed), with their dates."),
+      el("li", {}, el("strong", {}, "3. Prepare. "), "Read the Interview Brief, compare companies, and download Excel or CSV to build your own comps.")),
+    el("p", { class: "fine muted" }, "Free, no sign-in. No AI makes up the numbers: the Interview Brief is written by fixed rules from the sourced numbers. Not investment advice.")));
 }
 
 const BAD_TICKER = "That doesn't look like a ticker. Use 1\u201310 letters, digits or '-'.";
@@ -541,6 +549,16 @@ document.addEventListener("click", (e) => {
   const target = e.target as Element | null;
   const me = e as MouseEvent;
   if (me.metaKey || me.ctrlKey || me.shiftKey || me.button !== 0) return;
+  if (target?.closest("a.brand")) {
+    e.preventDefault();
+    history.pushState(null, "", "/");
+    loadedTicker = "";
+    input.value = "";
+    intro();
+    status.textContent = "Company Teardown home.";
+    window.scrollTo(0, 0);
+    return;
+  }
   const a = target?.closest("a[data-ticker]");
   if (a) {
     e.preventDefault();
